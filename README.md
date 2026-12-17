@@ -1,55 +1,85 @@
 # Sabinga Clicker
 
-Incremental tipo Cookie Clicker hecho en Godot 4.5 (GDScript). Le pegás a la calavera (click izquierdo, derecho o espacio), juntás Sabinga Points y comprás mejoras. Cada mejora que comprás puede salir con un **modificador** aleatorio.
+Incremental tipo Cookie Clicker hecho en Godot 4.8 (GDScript). Le pegás a la calavera, juntás Sabinga Points y comprás mejoras. Cada unidad que comprás puede salir con un **modificador** aleatorio.
 
-## Cómo abrirlo
-1. Abrí Godot 4.5 o más nuevo → **Import** → elegí `project.godot`.
+## Cómo jugarlo
+1. Abrí Godot 4.8 o más nuevo → **Import** → elegí `project.godot`.
 2. Dale F5.
 
-La partida se guarda sola cada 30 s y al cerrar (`user://sabinga_save.json`). Si no jugás un rato, seguís produciendo al 50% (con un tope de 8 h).
+- **Pegarle a la calavera:** click izquierdo, click derecho o espacio.
+- **Comprar de a varias:** x1, x10, x100 o Máx.
+- **Guardado:** solo, cada 30 s y al cerrar (`user://sabinga_save.json`). Mientras no jugás seguís produciendo al 50 % (se puede mejorar), con un tope de 8 h.
+- **Opciones:** volumen, Malditos sí o no (con el nodo Exorcismo), trucos y reiniciar la partida.
 
-## Estructura
-| Archivo | Qué hace |
-|---|---|
-| `scripts/data.gd` | **Balance**: generadores, modificadores, pesos y precios. Para cambiar números, tocá solo este archivo. |
-| `scripts/game.gd` | Autoload `Game`: puntos, unidades, sorteo de modificadores, cálculo de producción y guardado. |
-| `scripts/main.gd` | La UI (la arma por código). |
-| `scripts/skull.gd` | La calavera, dibujada con `_draw()`. Si querés usar un sprite, cambiala por un `TextureRect`/`TextureButton`. |
-| `scripts/skull_bg.gd` | El fondo oscuro de cripta detrás de la calavera. |
-| `scripts/reveal.gd` | La revelación en el centro de la pantalla cuando sale una calidad por primera vez. |
-| `scripts/outline.gdshader`, `scripts/fx.gd` | El contorno brillante del color de la calidad de cada unidad, y el oro del taco dorado. |
-| `scripts/finger_ring.gd` | El anillo de dedos esqueleto que clickean la calavera (solo visual). |
-| `scripts/rebirth_tree.gd` | La pantalla del árbol de renacer: comprar nodos y renacer. |
-| `scripts/star_node.gd` | Una estrella (nodo) del árbol: flota, titila y crece con el cursor. |
-| `scripts/minigame.gd` | Base de los minijuegos: `serenata.gd` (Mariachi), `hackeo.gd` (sABINGA) y `awards.gd` (El Papu). |
-| `scripts/ufo.gd` | El Ovni que se lleva una unidad. |
-| `scripts/space_bg.gd` | El fondo de espacio del árbol de renacer. |
-| `scripts/sfx.gd` | Sonidos y música (autoload `Sfx`); todos los botones suenan solos. Volumen en buses "Music" y "SFX", guardado en `user://settings.cfg`. |
-| `scripts/options.gd` | Panel de Opciones: volumen y el botón Trucos (apretalo y escribí `admin`: plata x10.000.000). |
-| `assets/scenes/*.png` | Fondos de las franjas del centro (260×72, se ven a 2×). Hechos con pixelcore desde `art-src/<escena>/brief.json`. Para regenerarlos, copiá `assets/engine` del skill (`skills-lock.json`) a `art-src/<escena>/engine`. |
-| `assets/theme.tres` | Estilo de las letras de todo el juego (borde oscuro y colores de los botones). |
-| `assets/perks/*.png` | Íconos del árbol, uno por nodo (`<id>.png`). Los arma `python art-src/perks/make.py` combinando los sprites del juego. |
-| `tests/smoke.gd` | Prueba sin ventana: `godot --headless --path . -s res://tests/smoke.gd` |
+## Mecánicas
 
-## La mecánica de modificadores
-Cada unidad comprada se guarda por separado como `{"gen": "cripta", "mod": "dorado"}`. No hay un simple contador de criptas: cada una tiene su propio modificador.
+### Modificadores
+Cada unidad se guarda por separado, como `{"gen": "taco", "mod": "dorado"}`, con su propio modificador. El sorteo de cada compra tiene dos pasos:
+1. **¿Sale con modificador?** 12 % de base, +2,5 % por punto de Suerte, con un tope de 60 %. El nodo Buena estrella suma aparte, por encima del tope.
+2. **¿Cuál?** Sorteo ponderado por `weight`. Cada punto de Suerte sube un 15 % el peso de los raros y legendarios (rareza ≥ 2).
 
-Cuando comprás algo, el sorteo tiene dos pasos:
-1. **¿Sale con modificador?** Probabilidad base del 25 %, +4 % por cada punto de Suerte (tope 85 %).
-2. **¿Cuál?** Sorteo ponderado por `weight`. Cada punto de Suerte sube un 15 % el peso de los modificadores raros (rareza ≥ 2).
+La Suerte sale de las **Velas negras** (tienda), del nodo **Ojo de Sabinga** y de las unidades **Malditas**, que producen la mitad pero mejoran las compras que vienen. Los modificadores con `unlock` solo salen después de comprar su nodo del árbol.
 
-Las **mejoras globales** (`GLOBALS` en `data.gd`) se compran por niveles y afectan a todo; su efecto va en `Game._recalc()`. Los nodos "Globales tier 2" a "tier 5" abren cada uno su tier: las mismas mejoras con números más altos (`values`), con ids como `vela:2`.
+### Mejoras globales
+Se compran por niveles y afectan a todo. Los nodos "Globales tier 2" a "tier 5" abren las mismas mejoras con números más altos.
 
-**Críticos acumulados:** el máximo es 50 % y lo sube el nodo "Golpe letal". Pasando el 100 % hay un crítico seguro y el resto es la chance del siguiente; cada uno suma otro x10 (x20, x30...).
+### Críticos acumulados
+Un crítico vale x10. La chance máxima es 50 % y la sube el nodo Golpe letal. Pasando el 100 % hay un crítico seguro y el resto es la chance del siguiente; cada uno suma otro x10 (x20, x30...).
 
-**Renacer:** cambia todo lo de esta vida (puntos, unidades y mejoras globales) por Puntos de Renacer, pagados con lo ganado en esta vida. Dentro de una vida cada punto cuesta más que el anterior (`REBIRTH_BASE * REBIRTH_GROWTH^k`, desde 100K), así que conviene renacer seguido; cada renacer hecho los abarata un 10 %. Los nodos del árbol tienen niveles (nivel n+1 cuesta `cost * growth^n`) y aparecen recién cuando comprás uno que los desbloquea. El árbol arranca en el centro y abre cuatro ramas (`pos` en px desde Renacido): sinergias, click (con los niveles de la calavera, que le cambian el aspecto con `scripts/skull.gdshader`), utilidad y modificadores. Al final de cada una hay una estrella misteriosa (`star`) que se abre con toda su rama al máximo y no tiene tope de nivel (`max` 0): **Dedo eterno** (mantener presionada la calavera o espacio la clickea sola), **Colección cósmica** (+1 % por calidad descubierta), **Hermandad Sabinga** (+10 % por productor distinto) y **Herencia eterna** (+5 % por renacer hecho).
+### Renacer
+Cambia los puntos, las unidades y las mejoras globales de esta vida por Puntos de Renacer. Dentro de una vida cada punto cuesta más que el anterior (desde 100K, x1,25 cada uno), así que conviene renacer seguido; cada renacer hecho los abarata. El árbol y las calidades descubiertas se conservan.
 
-**Taco dorado** (`scripts/golden_taco.gd`): cada 1 a 2,5 minutos aparece en la pantalla; si lo clickeás, da un bono al azar de `POWERUPS` en `data.gd` (dos se desbloquean en el árbol). Varios bonos corren a la vez; el mismo repetido suma tiempo. El nodo Taquero agrega en la franja de los Tacos un botón para pagar y que aparezca uno, con espera. En Opciones → Trucos: `admin` (plata x10.000.000), `taco` (aparece un taco dorado), `ovni` (viene el Ovni), `pondis` (todo el árbol al máximo). Se gastan en el árbol (`TREE` en `data.gd`; cada nodo pide alguno de sus `req`). Los modificadores con `unlock` solo salen después de comprar ese nodo. El árbol y las calidades descubiertas se conservan. La Suerte sale de las **Velas negras** (se compran en la tienda) y de las unidades **Malditas**. Las Malditas producen menos, pero mejoran las compras que vienen.
+Los puntos se gastan en el árbol, que abre cuatro ramas: sinergias, click (con los niveles de la calavera), utilidad y modificadores. Al final de cada una hay una estrella misteriosa, sin tope de nivel, que se abre con toda su rama al máximo:
+- **Hermandad Sabinga:** +10 % por cada productor distinto.
+- **Dedo eterno:** mantener presionada la calavera o espacio la clickea sola.
+- **Herencia eterna:** +5 % por cada renacer hecho.
+- **Colección cósmica:** +1 % por cada calidad descubierta.
 
-**Minijuegos** (números en `MINIGAMES`, `HACKS`, `SERENATA_PRIZES` y `UFO_*` de `data.gd`; la lógica en `game.gd`):
+### Taco dorado
+Aparece cada 1 a 2,5 minutos; si lo clickeás, da un bono al azar (dos se desbloquean en el árbol). Varios bonos corren a la vez, y el mismo repetido suma tiempo. Con el nodo Taquero podés pagar para que aparezca uno.
+
+### Minijuegos
+Cada uno aparece cuando tenés su productor:
 - **Ovni:** cada 1,5 a 3 minutos se lleva una unidad; si lo clickeás, la devuelve con una calidad de más rareza. Si se escapa no perdés nada.
 - **Serenata** (Mariachi): ritmo con flechas, D F J K o click. 50 % de aciertos da x2 a todo por 60 s, 75 % x3 y 95 % x5.
 - **Hackeo** (sABINGA): apostás 1, 5 o 15 minutos de producción y tipeás un código a tiempo para ganar otro tanto.
 - **Sabinga Awards** (El Papu): elegís entre tres nominados quién produce x3 por 90 s.
 
-Para agregar un modificador nuevo, sumalo a `MODIFIERS` en `data.gd`. Si solo multiplica la producción, alcanza con eso. Si tiene un efecto especial, agregá un caso en el `match` de `Game._recalc()`.
+### Trucos
+En Opciones → Trucos, apretá el botón y escribí: `admin` (plata x10.000.000), `taco` (aparece un taco dorado), `ovni` (viene el Ovni) o `pondis` (todo el árbol al máximo).
+
+## Código
+
+| Archivo | Qué hace |
+|---|---|
+| `scripts/data.gd` | **Balance**: productores, mejoras globales, modificadores, árbol, bonos y minijuegos. |
+| `scripts/game.gd` | Autoload `Game`: puntos, unidades, sorteo, cálculo de producción (`_recalc()`) y guardado. |
+| `scripts/main.gd` | La UI (la arma por código). |
+| `scripts/skull.gd`, `scripts/skull.gdshader` | La calavera y el aspecto de cada uno de sus niveles. |
+| `scripts/skull_bg.gd`, `scripts/space_bg.gd` | Los fondos: la cripta de la calavera y el espacio del árbol. |
+| `scripts/finger_ring.gd` | El anillo de dedos esqueleto que clickean la calavera (solo visual). |
+| `scripts/reveal.gd` | La revelación cuando sale una calidad por primera vez. |
+| `scripts/outline.gdshader`, `scripts/fx.gd` | El contorno del color de la calidad y el oro del taco dorado. |
+| `scripts/rebirth_tree.gd`, `scripts/star_node.gd` | La pantalla del árbol de renacer y sus nodos. |
+| `scripts/golden_taco.gd`, `scripts/ufo.gd` | El taco dorado y el Ovni. |
+| `scripts/minigame.gd` | Base de los minijuegos: `serenata.gd`, `hackeo.gd` y `awards.gd`. |
+| `scripts/sfx.gd` | Autoload `Sfx`: sonidos, música y volumen (guardado en `user://settings.cfg`). |
+| `scripts/options.gd` | Panel de Opciones. |
+| `assets/theme.tres` | Estilo de las letras y los botones de todo el juego. |
+| `assets/scenes/*.png` | Fondos de las franjas (260×72, se ven a 2×), hechos con pixelcore. |
+| `assets/perks/*.png` | Íconos del árbol, uno por nodo (`<id>.png`). |
+
+### Cambiar cosas
+- **Balance:** casi todos los números están en `data.gd`; los de base de modificadores, críticos y producción offline, al principio de `game.gd`.
+- **Modificador nuevo:** sumalo a `MODIFIERS` en `data.gd`. Si solo multiplica la producción, alcanza con eso. Si tiene un efecto especial, agregá un caso en el `match` de `Game._recalc()`.
+- **Íconos del árbol:** `python art-src/perks/make.py` (necesita Pillow) los arma combinando los sprites del juego.
+- **Fondos:** salen de `art-src/<escena>/`. Para regenerarlos, copiá `assets/engine` del skill pixelcore (versión en `skills-lock.json`) a `art-src/<escena>/engine`.
+
+### Probar
+```
+godot --headless --path . --import
+godot --headless --path . -s res://tests/smoke.gd
+```
+El primer comando hace falta solo la primera vez, después de clonar.
+
+**Ojo:** la prueba borra tu partida guardada. Antes de correrla, hacé una copia de `sabinga_save.json` (en Windows está en `%APPDATA%\Godot\app_userdata\Sabinga Clicker`).

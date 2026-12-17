@@ -13,7 +13,6 @@ art-src/*/.t0
 # Herramientas y notas locales
 .claude/
 design/
-actualizaci*.txt
 __pycache__/
 
 # Secretos
