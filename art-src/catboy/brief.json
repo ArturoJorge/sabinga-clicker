@@ -1,0 +1,483 @@
+{
+ "size": [
+  260,
+  72
+ ],
+ "scene": [
+  1,
+  1
+ ],
+ "planes": [
+  "mid",
+  "far"
+ ],
+ "backdrop": false,
+ "shapes": [
+  {
+   "id": "wall",
+   "plane": "far",
+   "box": [
+    0,
+    0,
+    1,
+    0.62
+   ],
+   "tone": "#c8789a",
+   "form": {
+    "kind": "plane",
+    "pitch": 0,
+    "ridged": {
+     "along": "v",
+     "period": 0.04,
+     "profile": "round"
+    }
+   },
+   "pattern": "none"
+  },
+  {
+   "id": "wainscot",
+   "plane": "mid",
+   "outline": [
+    [
+     0,
+     0.46
+    ],
+    [
+     1,
+     0.46
+    ],
+    [
+     1,
+     0.62
+    ],
+    [
+     0,
+     0.62
+    ]
+   ],
+   "tone": "#8a4a68",
+   "form": {
+    "kind": "plane",
+    "pitch": 0,
+    "ridged": {
+     "along": "u",
+     "period": 0.05,
+     "profile": "round"
+    }
+   },
+   "pattern": "none",
+   "cast": "none"
+  },
+  {
+   "id": "poster",
+   "plane": "far",
+   "outline": [
+    [
+     0.555,
+     0.07
+    ],
+    [
+     0.62,
+     0.08
+    ],
+    [
+     0.615,
+     0.3
+    ],
+    [
+     0.55,
+     0.29
+    ]
+   ],
+   "tone": "#70c0b0",
+   "form": "relief",
+   "pattern": {
+    "kind": "marks",
+    "cell": 0.04
+   }
+  },
+  {
+   "id": "window",
+   "plane": "mid",
+   "box": [
+    0.05,
+    0.1,
+    0.17,
+    0.38
+   ],
+   "tone": "#24285a",
+   "form": "flat",
+   "role": "opening"
+  },
+  {
+   "id": "sill",
+   "plane": "mid",
+   "box": [
+    0.04,
+    0.47,
+    0.19,
+    0.04
+   ],
+   "tone": "#e0c0d0",
+   "form": {
+    "kind": "plane",
+    "pitch": 40
+   }
+  },
+  {
+   "id": "moon",
+   "plane": "mid",
+   "box": [
+    0.15,
+    0.15,
+    0.03,
+    0.1
+   ],
+   "kind": "ellipse",
+   "tone": "#f0f0d0",
+   "role": "light",
+   "emis": 95
+  },
+  {
+   "id": "shelf",
+   "plane": "mid",
+   "box": [
+    0.28,
+    0.24,
+    0.16,
+    0.035
+   ],
+   "tone": "#8a5a3a",
+   "form": {
+    "kind": "plane",
+    "pitch": 40
+   },
+   "pattern": "grain",
+   "cast": "form"
+  },
+  {
+   "id": "books",
+   "plane": "mid",
+   "outline": [
+    [
+     0.29,
+     0.24
+    ],
+    [
+     0.29,
+     0.1
+    ],
+    [
+     0.32,
+     0.1
+    ],
+    [
+     0.32,
+     0.13
+    ],
+    [
+     0.35,
+     0.13
+    ],
+    [
+     0.35,
+     0.08
+    ],
+    [
+     0.38,
+     0.08
+    ],
+    [
+     0.38,
+     0.14
+    ],
+    [
+     0.41,
+     0.16
+    ],
+    [
+     0.43,
+     0.24
+    ]
+   ],
+   "tone": "#6a4a9a",
+   "form": "relief",
+   "pattern": {
+    "kind": "boards",
+    "cell": 0.03
+   },
+   "cast": "form"
+  },
+  {
+   "id": "plant",
+   "plane": "mid",
+   "box": [
+    0.46,
+    0.3,
+    0.08,
+    0.22
+   ],
+   "kind": "ellipse",
+   "tone": "#4a8a5a",
+   "form": {
+    "kind": "round",
+    "of": "dome"
+   },
+   "pattern": {
+    "kind": "clumps",
+    "cell": 0.03
+   },
+   "edge": {
+    "kind": "scallop",
+    "amp": 0.03,
+    "cell": 0.03
+   },
+   "cast": "form"
+  },
+  {
+   "id": "pot",
+   "plane": "mid",
+   "outline": [
+    [
+     0.47,
+     0.5
+    ],
+    [
+     0.53,
+     0.5
+    ],
+    [
+     0.52,
+     0.62
+    ],
+    [
+     0.48,
+     0.62
+    ]
+   ],
+   "tone": "#e0a070",
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   },
+   "cast": "form"
+  },
+  {
+   "id": "desktop",
+   "plane": "mid",
+   "box": [
+    0.58,
+    0.42,
+    0.34,
+    0.05
+   ],
+   "tone": "#a06a40",
+   "form": {
+    "kind": "plane",
+    "pitch": 45
+   },
+   "pattern": {
+    "kind": "boards",
+    "cell": 0.05
+   },
+   "cast": "form"
+  },
+  {
+   "id": "drawers",
+   "plane": "mid",
+   "box": [
+    0.82,
+    0.47,
+    0.09,
+    0.15
+   ],
+   "tone": "#8a5a38",
+   "form": "relief",
+   "pattern": {
+    "kind": "panels",
+    "cell": 0.06
+   },
+   "cast": "form"
+  },
+  {
+   "id": "leg",
+   "plane": "mid",
+   "box": [
+    0.59,
+    0.47,
+    0.02,
+    0.15
+   ],
+   "tone": "#7a4a30",
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   },
+   "cast": "form"
+  },
+  {
+   "id": "monitor",
+   "plane": "mid",
+   "box": [
+    0.65,
+    0.2,
+    0.15,
+    0.2
+   ],
+   "tone": "#2a2a3a",
+   "form": "relief",
+   "cast": "form"
+  },
+  {
+   "id": "screen",
+   "plane": "mid",
+   "box": [
+    0.66,
+    0.22,
+    0.13,
+    0.15
+   ],
+   "tone": "#90d8f0",
+   "role": "light",
+   "emis": 105
+  },
+  {
+   "id": "stand",
+   "plane": "mid",
+   "box": [
+    0.715,
+    0.38,
+    0.02,
+    0.04
+   ],
+   "tone": "#2a2a3a",
+   "form": "relief"
+  },
+  {
+   "id": "sconce",
+   "plane": "far",
+   "box": [
+    0.955,
+    0.16,
+    0.025,
+    0.08
+   ],
+   "tone": "#ffd090",
+   "role": "light",
+   "emis": 100
+  },
+  {
+   "id": "floor",
+   "plane": "play",
+   "box": [
+    0,
+    0.6,
+    1,
+    0.4
+   ],
+   "tone": "#9a6248",
+   "form": {
+    "kind": "plane",
+    "pitch": 65,
+    "horizon": 0.5
+   },
+   "pattern": {
+    "kind": "boards",
+    "cell": 0.13
+   }
+  },
+  {
+   "id": "rug",
+   "plane": "play",
+   "box": [
+    0.14,
+    0.66,
+    0.5,
+    0.26
+   ],
+   "kind": "ellipse",
+   "tone": "#f0a8c8",
+   "form": {
+    "kind": "plane",
+    "pitch": 65,
+    "horizon": 0.5
+   },
+   "pattern": {
+    "kind": "weave",
+    "cell": 0.06
+   },
+   "cast": "none"
+  }
+ ],
+ "light": {
+  "key": {
+   "azimuth": 170,
+   "elevation": 35,
+   "behind": false,
+   "color": "#d0c8ff",
+   "intensity": 1.1
+  },
+  "fill": {
+   "near": 0.38,
+   "far": 0.52
+  },
+  "haze": {
+   "color": "#d890b0",
+   "from": 0.3,
+   "to": 0.45
+  },
+  "lamps": [
+   {
+    "x": 0.965,
+    "y": 0.2,
+    "radius": 0.8,
+    "color": "#ffb070",
+    "plane": "far"
+   }
+  ],
+  "mirrors": []
+ },
+ "motion": [],
+ "regions": [
+  {
+   "name": "wall",
+   "box": [
+    0.25,
+    0,
+    0.75,
+    0.6
+   ],
+   "shape": "wall"
+  },
+  {
+   "name": "desk",
+   "box": [
+    0.58,
+    0.2,
+    0.34,
+    0.42
+   ],
+   "shape": "desktop"
+  },
+  {
+   "name": "floor",
+   "box": [
+    0,
+    0.6,
+    1,
+    0.4
+   ],
+   "shape": "floor"
+  },
+  {
+   "name": "window",
+   "box": [
+    0.05,
+    0.1,
+    0.17,
+    0.38
+   ],
+   "shape": "window"
+  }
+ ]
+}

@@ -1,0 +1,412 @@
+{
+ "size": [
+  260,
+  72
+ ],
+ "scene": [
+  1,
+  1
+ ],
+ "planes": [
+  "mid",
+  "far"
+ ],
+ "backdrop": true,
+ "shapes": [
+  {
+   "id": "sky",
+   "plane": "sky",
+   "box": [
+    0,
+    0,
+    1,
+    0.62
+   ],
+   "tone": "#e08a5a",
+   "form": "flat"
+  },
+  {
+   "id": "mesas",
+   "plane": "far",
+   "outline": [
+    [
+     0,
+     0.46
+    ],
+    [
+     0.08,
+     0.3
+    ],
+    [
+     0.2,
+     0.3
+    ],
+    [
+     0.24,
+     0.42
+    ],
+    [
+     0.46,
+     0.4
+    ],
+    [
+     0.52,
+     0.22
+    ],
+    [
+     0.66,
+     0.22
+    ],
+    [
+     0.7,
+     0.38
+    ],
+    [
+     0.86,
+     0.36
+    ],
+    [
+     0.9,
+     0.26
+    ],
+    [
+     1,
+     0.27
+    ],
+    [
+     1,
+     0.62
+    ],
+    [
+     0,
+     0.62
+    ]
+   ],
+   "tone": "#6a3044",
+   "form": "relief",
+   "pattern": {
+    "kind": "streaks",
+    "cell": 0.07
+   },
+   "edge": {
+    "kind": "step",
+    "amp": 0.03,
+    "cell": 0.06
+   }
+  },
+  {
+   "id": "dunes",
+   "plane": "mid",
+   "outline": [
+    [
+     0,
+     0.58
+    ],
+    [
+     0.18,
+     0.48
+    ],
+    [
+     0.38,
+     0.55
+    ],
+    [
+     0.6,
+     0.47
+    ],
+    [
+     0.82,
+     0.54
+    ],
+    [
+     1,
+     0.5
+    ],
+    [
+     1,
+     0.68
+    ],
+    [
+     0,
+     0.68
+    ]
+   ],
+   "tone": "#a06a42",
+   "form": {
+    "kind": "round",
+    "of": "cylinderX"
+   },
+   "pattern": {
+    "kind": "streaks",
+    "cell": 0.04
+   }
+  },
+  {
+   "id": "cactus1",
+   "plane": "mid",
+   "outline": [
+    [
+     0.06,
+     0.62
+    ],
+    [
+     0.06,
+     0.3
+    ],
+    [
+     0.07,
+     0.26
+    ],
+    [
+     0.085,
+     0.3
+    ],
+    [
+     0.085,
+     0.42
+    ],
+    [
+     0.1,
+     0.42
+    ],
+    [
+     0.1,
+     0.34
+    ],
+    [
+     0.108,
+     0.32
+    ],
+    [
+     0.116,
+     0.34
+    ],
+    [
+     0.116,
+     0.47
+    ],
+    [
+     0.085,
+     0.48
+    ],
+    [
+     0.085,
+     0.62
+    ]
+   ],
+   "tone": "#4a7a3a",
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   },
+   "pattern": {
+    "kind": "streaks",
+    "cell": 0.025
+   },
+   "group": "cactus",
+   "cast": "none"
+  },
+  {
+   "id": "cactus2",
+   "plane": "mid",
+   "outline": [
+    [
+     0.9,
+     0.6
+    ],
+    [
+     0.9,
+     0.5
+    ],
+    [
+     0.884,
+     0.5
+    ],
+    [
+     0.884,
+     0.4
+    ],
+    [
+     0.876,
+     0.38
+    ],
+    [
+     0.868,
+     0.4
+    ],
+    [
+     0.868,
+     0.54
+    ],
+    [
+     0.9,
+     0.55
+    ],
+    [
+     0.9,
+     0.6
+    ]
+   ],
+   "tone": "#4a7a3a",
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   },
+   "pattern": {
+    "kind": "streaks",
+    "cell": 0.025
+   },
+   "group": "cactus",
+   "cast": "none"
+  },
+  {
+   "id": "cactus2b",
+   "plane": "mid",
+   "outline": [
+    [
+     0.9,
+     0.6
+    ],
+    [
+     0.9,
+     0.36
+    ],
+    [
+     0.91,
+     0.33
+    ],
+    [
+     0.92,
+     0.36
+    ],
+    [
+     0.92,
+     0.6
+    ]
+   ],
+   "tone": "#4a7a3a",
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   },
+   "pattern": {
+    "kind": "streaks",
+    "cell": 0.025
+   },
+   "group": "cactus",
+   "cast": "none"
+  },
+  {
+   "id": "sun",
+   "plane": "sky",
+   "box": [
+    0.3,
+    0.3,
+    0.06,
+    0.2
+   ],
+   "kind": "ellipse",
+   "tone": "#fff0b0",
+   "role": "light",
+   "emis": 100
+  },
+  {
+   "id": "rock",
+   "plane": "mid",
+   "box": [
+    0.74,
+    0.5,
+    0.08,
+    0.12
+   ],
+   "tone": "#9a6048",
+   "form": {
+    "kind": "round",
+    "of": "dome"
+   },
+   "pattern": "clumps",
+   "cast": "none"
+  },
+  {
+   "id": "floor",
+   "plane": "play",
+   "box": [
+    0,
+    0.6,
+    1,
+    0.4
+   ],
+   "tone": "#9a6a44",
+   "form": {
+    "kind": "plane",
+    "pitch": 65,
+    "horizon": 0.5
+   },
+   "pattern": {
+    "kind": "clumps",
+    "cell": 0.14
+   }
+  }
+ ],
+ "light": {
+  "key": {
+   "azimuth": 160,
+   "elevation": 30,
+   "behind": false,
+   "color": "#ffc890",
+   "intensity": 1.45
+  },
+  "fill": {
+   "near": 0.3,
+   "far": 0.42
+  },
+  "haze": {
+   "color": "#e8a080",
+   "from": 0.15,
+   "to": 0.42
+  },
+  "lamps": [
+   {
+    "x": 0.33,
+    "y": 0.64,
+    "radius": 0.8,
+    "color": "#ffc890",
+    "plane": "play"
+   }
+  ],
+  "mirrors": []
+ },
+ "motion": [],
+ "regions": [
+  {
+   "name": "floor",
+   "box": [
+    0,
+    0.6,
+    1,
+    0.4
+   ],
+   "shape": "floor"
+  },
+  {
+   "name": "mesas",
+   "box": [
+    0,
+    0.22,
+    1,
+    0.4
+   ],
+   "shape": "mesas"
+  },
+  {
+   "name": "dunes",
+   "box": [
+    0,
+    0.47,
+    1,
+    0.21
+   ],
+   "shape": "dunes"
+  }
+ ]
+}

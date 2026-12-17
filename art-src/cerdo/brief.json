@@ -1,0 +1,423 @@
+{
+ "size": [
+  260,
+  72
+ ],
+ "scene": [
+  1,
+  1
+ ],
+ "planes": [
+  "mid",
+  "far"
+ ],
+ "backdrop": true,
+ "shapes": [
+  {
+   "id": "sky",
+   "plane": "sky",
+   "box": [
+    0,
+    0,
+    1,
+    0.62
+   ],
+   "tone": "#a8d8f0",
+   "form": "flat"
+  },
+  {
+   "id": "clouds",
+   "plane": "sky",
+   "outline": [
+    [
+     0.05,
+     0.16
+    ],
+    [
+     0.12,
+     0.1
+    ],
+    [
+     0.2,
+     0.12
+    ],
+    [
+     0.26,
+     0.08
+    ],
+    [
+     0.34,
+     0.13
+    ],
+    [
+     0.36,
+     0.18
+    ],
+    [
+     0.05,
+     0.2
+    ]
+   ],
+   "tone": "#e8f4f8",
+   "form": "flat",
+   "edge": {
+    "kind": "scallop",
+    "amp": 0.02,
+    "cell": 0.03
+   }
+  },
+  {
+   "id": "hills",
+   "plane": "far",
+   "outline": [
+    [
+     0,
+     0.62
+    ],
+    [
+     0,
+     0.4
+    ],
+    [
+     0.15,
+     0.32
+    ],
+    [
+     0.3,
+     0.38
+    ],
+    [
+     0.45,
+     0.3
+    ],
+    [
+     0.62,
+     0.36
+    ],
+    [
+     0.8,
+     0.28
+    ],
+    [
+     1,
+     0.36
+    ],
+    [
+     1,
+     0.62
+    ]
+   ],
+   "tone": "#80ac62",
+   "form": {
+    "kind": "round",
+    "of": "cylinderX"
+   },
+   "pattern": {
+    "kind": "clumps",
+    "cell": 0.05
+   }
+  },
+  {
+   "id": "barn",
+   "plane": "mid",
+   "box": [
+    0.66,
+    0.3,
+    0.2,
+    0.3
+   ],
+   "tone": "#b04a3a",
+   "form": {
+    "kind": "plane",
+    "pitch": 0
+   },
+   "pattern": {
+    "kind": "boards",
+    "cell": 0.04
+   },
+   "cast": "form"
+  },
+  {
+   "id": "roof",
+   "plane": "mid",
+   "outline": [
+    [
+     0.64,
+     0.31
+    ],
+    [
+     0.7,
+     0.16
+    ],
+    [
+     0.82,
+     0.16
+    ],
+    [
+     0.88,
+     0.31
+    ]
+   ],
+   "tone": "#6a3a3a",
+   "form": {
+    "kind": "plane",
+    "pitch": 35
+   },
+   "pattern": {
+    "kind": "courses",
+    "cell": 0.04
+   },
+   "cast": "form"
+  },
+  {
+   "id": "door",
+   "plane": "mid",
+   "box": [
+    0.73,
+    0.42,
+    0.06,
+    0.18
+   ],
+   "tone": "#e8dcc8",
+   "form": {
+    "kind": "plane",
+    "pitch": 0
+   },
+   "pattern": {
+    "kind": "panels",
+    "cell": 0.06
+   }
+  },
+  {
+   "id": "hay1",
+   "plane": "mid",
+   "box": [
+    0.09,
+    0.48,
+    0.07,
+    0.13
+   ],
+   "tone": "#e0b860",
+   "form": {
+    "kind": "round",
+    "of": "dome"
+   },
+   "pattern": {
+    "kind": "streaks",
+    "cell": 0.02
+   },
+   "group": "hay",
+   "cast": "form",
+   "kind": "ellipse"
+  },
+  {
+   "id": "hay2",
+   "plane": "mid",
+   "box": [
+    0.17,
+    0.51,
+    0.06,
+    0.1
+   ],
+   "tone": "#e0b860",
+   "form": {
+    "kind": "round",
+    "of": "dome"
+   },
+   "pattern": {
+    "kind": "streaks",
+    "cell": 0.02
+   },
+   "group": "hay",
+   "cast": "form",
+   "kind": "ellipse"
+  },
+  {
+   "id": "fence",
+   "plane": "mid",
+   "outline": [
+    [
+     0.26,
+     0.6
+    ],
+    [
+     0.26,
+     0.47
+    ],
+    [
+     0.28,
+     0.46
+    ],
+    [
+     0.28,
+     0.5
+    ],
+    [
+     0.4,
+     0.5
+    ],
+    [
+     0.4,
+     0.45
+    ],
+    [
+     0.42,
+     0.46
+    ],
+    [
+     0.42,
+     0.5
+    ],
+    [
+     0.56,
+     0.5
+    ],
+    [
+     0.56,
+     0.47
+    ],
+    [
+     0.58,
+     0.46
+    ],
+    [
+     0.58,
+     0.6
+    ],
+    [
+     0.56,
+     0.6
+    ],
+    [
+     0.56,
+     0.55
+    ],
+    [
+     0.42,
+     0.55
+    ],
+    [
+     0.42,
+     0.6
+    ],
+    [
+     0.4,
+     0.6
+    ],
+    [
+     0.4,
+     0.55
+    ],
+    [
+     0.28,
+     0.55
+    ],
+    [
+     0.28,
+     0.6
+    ]
+   ],
+   "tone": "#9a7048",
+   "form": {
+    "kind": "plane",
+    "pitch": 0
+   },
+   "pattern": {
+    "kind": "boards",
+    "cell": 0.03
+   },
+   "cast": "form"
+  },
+  {
+   "id": "puddle",
+   "plane": "play",
+   "box": [
+    0.32,
+    0.72,
+    0.3,
+    0.12
+   ],
+   "kind": "ellipse",
+   "tone": "#5a4030",
+   "form": {
+    "kind": "plane",
+    "pitch": 70,
+    "horizon": 0.5
+   },
+   "pattern": "none"
+  },
+  {
+   "id": "floor",
+   "plane": "play",
+   "box": [
+    0,
+    0.6,
+    1,
+    0.4
+   ],
+   "tone": "#7a5a3a",
+   "form": {
+    "kind": "plane",
+    "pitch": 65,
+    "horizon": 0.5
+   },
+   "pattern": {
+    "kind": "clumps",
+    "cell": 0.14
+   }
+  }
+ ],
+ "light": {
+  "key": {
+   "azimuth": 140,
+   "elevation": 22,
+   "behind": false,
+   "color": "#fff4d0",
+   "intensity": 1.2
+  },
+  "fill": {
+   "near": 0.32,
+   "far": 0.44
+  },
+  "haze": {
+   "color": "#d0e8f0",
+   "from": 0.2,
+   "to": 0.4
+  },
+  "lamps": [],
+  "mirrors": []
+ },
+ "motion": [],
+ "regions": [
+  {
+   "name": "floor",
+   "box": [
+    0,
+    0.6,
+    1,
+    0.4
+   ],
+   "shape": "floor"
+  },
+  {
+   "name": "barn",
+   "box": [
+    0.64,
+    0.16,
+    0.24,
+    0.44
+   ],
+   "shape": "barn"
+  },
+  {
+   "name": "hills",
+   "box": [
+    0,
+    0.28,
+    1,
+    0.34
+   ],
+   "shape": "hills"
+  }
+ ]
+}

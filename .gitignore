@@ -1,0 +1,35 @@
+# Godot: caché, credenciales de exportación y ejecutables
+.godot/
+.import/
+*.translation
+export_credentials.cfg
+build/
+
+# pixelcore: motor copiado del skill (ver skills-lock.json) y capturas intermedias (guardan rutas locales)
+art-src/*/engine/
+art-src/*/shots/
+art-src/*/.t0
+
+# Herramientas y notas locales
+.claude/
+design/
+actualizaci*.txt
+__pycache__/
+
+# Secretos
+.env
+.env.*
+*.pem
+*.key
+*.keystore
+*.pfx
+
+# Partidas, logs y sistema
+sabinga_save.json
+*.log
+*.tmp
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/

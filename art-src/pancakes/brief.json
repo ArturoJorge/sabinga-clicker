@@ -1,0 +1,700 @@
+{
+ "size": [
+  260,
+  72
+ ],
+ "scene": [
+  1,
+  1
+ ],
+ "planes": [
+  "mid",
+  "far"
+ ],
+ "backdrop": true,
+ "shapes": [
+  {
+   "id": "sky",
+   "plane": "sky",
+   "box": [
+    0,
+    0,
+    1,
+    0.62
+   ],
+   "tone": "#a8dcec",
+   "form": "flat"
+  },
+  {
+   "id": "wall",
+   "plane": "far",
+   "box": [
+    0,
+    0,
+    1,
+    0.62
+   ],
+   "tone": "#8cc4bc",
+   "form": {
+    "kind": "plane",
+    "pitch": 0
+   },
+   "pattern": {
+    "kind": "tiles",
+    "cell": 0.13
+   }
+  },
+  {
+   "id": "wframe",
+   "plane": "mid",
+   "box": [
+    0.4,
+    0.04,
+    0.2,
+    0.36
+   ],
+   "tone": "#f0e6d0",
+   "form": "flat"
+  },
+  {
+   "id": "wglass",
+   "plane": "mid",
+   "box": [
+    0.412,
+    0.08,
+    0.176,
+    0.28
+   ],
+   "tone": "#ffe9a0",
+   "form": "flat",
+   "role": "light",
+   "emis": 70
+  },
+  {
+   "id": "wbar",
+   "plane": "mid",
+   "box": [
+    0.496,
+    0.08,
+    0.008,
+    0.28
+   ],
+   "tone": "#f0e6d0",
+   "form": "flat"
+  },
+  {
+   "id": "wbar2",
+   "plane": "mid",
+   "box": [
+    0.412,
+    0.21,
+    0.176,
+    0.025
+   ],
+   "tone": "#f0e6d0",
+   "form": "flat"
+  },
+  {
+   "id": "sill",
+   "plane": "mid",
+   "box": [
+    0.39,
+    0.39,
+    0.22,
+    0.04
+   ],
+   "tone": "#d8b890",
+   "form": {
+    "kind": "round",
+    "of": "cylinderX"
+   }
+  },
+  {
+   "id": "cur_l",
+   "plane": "mid",
+   "outline": [
+    [
+     0.39,
+     0.02
+    ],
+    [
+     0.46,
+     0.02
+    ],
+    [
+     0.43,
+     0.16
+    ],
+    [
+     0.4,
+     0.28
+    ],
+    [
+     0.39,
+     0.28
+    ]
+   ],
+   "tone": "#e8685c",
+   "form": {
+    "kind": "plane",
+    "pitch": 0,
+    "ridged": {
+     "along": "v",
+     "period": 0.05,
+     "profile": "round"
+    }
+   }
+  },
+  {
+   "id": "cur_r",
+   "plane": "mid",
+   "outline": [
+    [
+     0.61,
+     0.02
+    ],
+    [
+     0.54,
+     0.02
+    ],
+    [
+     0.57,
+     0.16
+    ],
+    [
+     0.6,
+     0.28
+    ],
+    [
+     0.61,
+     0.28
+    ]
+   ],
+   "tone": "#e8685c",
+   "form": {
+    "kind": "plane",
+    "pitch": 0,
+    "ridged": {
+     "along": "v",
+     "period": 0.05,
+     "profile": "round"
+    }
+   }
+  },
+  {
+   "id": "counter",
+   "plane": "mid",
+   "box": [
+    0,
+    0.44,
+    1,
+    0.17
+   ],
+   "tone": "#c88c5c",
+   "form": {
+    "kind": "plane",
+    "pitch": 0
+   },
+   "pattern": {
+    "kind": "panels",
+    "cell": 0.2
+   },
+   "cast": "form"
+  },
+  {
+   "id": "top",
+   "plane": "mid",
+   "box": [
+    0,
+    0.405,
+    1,
+    0.05
+   ],
+   "tone": "#f0e2cc",
+   "form": {
+    "kind": "round",
+    "of": "cylinderX"
+   }
+  },
+  {
+   "id": "shelf0",
+   "plane": "mid",
+   "box": [
+    0.02,
+    0.2,
+    0.15,
+    0.03
+   ],
+   "tone": "#b47848",
+   "form": {
+    "kind": "round",
+    "of": "cylinderX"
+   }
+  },
+  {
+   "id": "jar00",
+   "plane": "mid",
+   "box": [
+    0.032,
+    0.07,
+    0.022,
+    0.13
+   ],
+   "tone": "#e8685c",
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   }
+  },
+  {
+   "id": "jar01",
+   "plane": "mid",
+   "box": [
+    0.066,
+    0.1,
+    0.022,
+    0.1
+   ],
+   "tone": "#f4c860",
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   }
+  },
+  {
+   "id": "jar02",
+   "plane": "mid",
+   "box": [
+    0.1,
+    0.07,
+    0.022,
+    0.13
+   ],
+   "tone": "#5c90c8",
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   }
+  },
+  {
+   "id": "jar03",
+   "plane": "mid",
+   "box": [
+    0.134,
+    0.1,
+    0.022,
+    0.1
+   ],
+   "tone": "#f0e6d0",
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   }
+  },
+  {
+   "id": "shelf1",
+   "plane": "mid",
+   "box": [
+    0.83,
+    0.2,
+    0.15,
+    0.03
+   ],
+   "tone": "#b47848",
+   "form": {
+    "kind": "round",
+    "of": "cylinderX"
+   }
+  },
+  {
+   "id": "jar10",
+   "plane": "mid",
+   "box": [
+    0.842,
+    0.07,
+    0.022,
+    0.13
+   ],
+   "tone": "#e8685c",
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   }
+  },
+  {
+   "id": "jar11",
+   "plane": "mid",
+   "box": [
+    0.876,
+    0.1,
+    0.022,
+    0.1
+   ],
+   "tone": "#f4c860",
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   }
+  },
+  {
+   "id": "jar12",
+   "plane": "mid",
+   "box": [
+    0.9099999999999999,
+    0.07,
+    0.022,
+    0.13
+   ],
+   "tone": "#5c90c8",
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   }
+  },
+  {
+   "id": "jar13",
+   "plane": "mid",
+   "box": [
+    0.944,
+    0.1,
+    0.022,
+    0.1
+   ],
+   "tone": "#f0e6d0",
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   }
+  },
+  {
+   "id": "stove",
+   "plane": "mid",
+   "box": [
+    0.68,
+    0.4,
+    0.12,
+    0.21
+   ],
+   "tone": "#e8ecf0",
+   "form": {
+    "kind": "plane",
+    "pitch": 0
+   },
+   "cast": "form"
+  },
+  {
+   "id": "oven",
+   "plane": "mid",
+   "box": [
+    0.7,
+    0.48,
+    0.08,
+    0.09
+   ],
+   "tone": "#2c3444",
+   "form": "flat"
+  },
+  {
+   "id": "handle",
+   "plane": "mid",
+   "box": [
+    0.7,
+    0.455,
+    0.08,
+    0.02
+   ],
+   "tone": "#a0a8b4",
+   "form": {
+    "kind": "round",
+    "of": "cylinderX"
+   }
+  },
+  {
+   "id": "pan",
+   "plane": "mid",
+   "box": [
+    0.705,
+    0.35,
+    0.07,
+    0.05
+   ],
+   "tone": "#343a48",
+   "form": {
+    "kind": "round",
+    "of": "cylinderX"
+   }
+  },
+  {
+   "id": "panh",
+   "plane": "mid",
+   "box": [
+    0.655,
+    0.36,
+    0.052,
+    0.022
+   ],
+   "tone": "#343a48",
+   "form": {
+    "kind": "round",
+    "of": "cylinderX"
+   }
+  },
+  {
+   "id": "cake",
+   "plane": "mid",
+   "box": [
+    0.712,
+    0.33,
+    0.056,
+    0.028
+   ],
+   "tone": "#e8a850",
+   "form": {
+    "kind": "round",
+    "of": "cylinderX"
+   }
+  },
+  {
+   "id": "hood",
+   "plane": "mid",
+   "box": [
+    0.69,
+    0.0,
+    0.1,
+    0.08
+   ],
+   "tone": "#c8d0d8",
+   "form": {
+    "kind": "round",
+    "of": "cylinderX"
+   }
+  },
+  {
+   "id": "hood2",
+   "plane": "mid",
+   "outline": [
+    [
+     0.69,
+     0.08
+    ],
+    [
+     0.79,
+     0.08
+    ],
+    [
+     0.81,
+     0.16
+    ],
+    [
+     0.67,
+     0.16
+    ]
+   ],
+   "tone": "#d8e0e4",
+   "form": {
+    "kind": "plane",
+    "pitch": 0
+   }
+  },
+  {
+   "id": "st0",
+   "plane": "mid",
+   "box": [
+    0.25,
+    0.365,
+    0.075,
+    0.042
+   ],
+   "tone": "#e0a050",
+   "form": {
+    "kind": "round",
+    "of": "cylinderX"
+   }
+  },
+  {
+   "id": "st1",
+   "plane": "mid",
+   "box": [
+    0.253,
+    0.32,
+    0.075,
+    0.042
+   ],
+   "tone": "#d08c40",
+   "form": {
+    "kind": "round",
+    "of": "cylinderX"
+   }
+  },
+  {
+   "id": "st2",
+   "plane": "mid",
+   "box": [
+    0.25,
+    0.275,
+    0.075,
+    0.042
+   ],
+   "tone": "#e0a050",
+   "form": {
+    "kind": "round",
+    "of": "cylinderX"
+   }
+  },
+  {
+   "id": "st3",
+   "plane": "mid",
+   "box": [
+    0.253,
+    0.22999999999999998,
+    0.075,
+    0.042
+   ],
+   "tone": "#d08c40",
+   "form": {
+    "kind": "round",
+    "of": "cylinderX"
+   }
+  },
+  {
+   "id": "st4",
+   "plane": "mid",
+   "box": [
+    0.25,
+    0.185,
+    0.075,
+    0.042
+   ],
+   "tone": "#e0a050",
+   "form": {
+    "kind": "round",
+    "of": "cylinderX"
+   }
+  },
+  {
+   "id": "butter",
+   "plane": "mid",
+   "box": [
+    0.278,
+    0.145,
+    0.02,
+    0.035
+   ],
+   "tone": "#fff0a0",
+   "form": "flat"
+  },
+  {
+   "id": "plate",
+   "plane": "mid",
+   "box": [
+    0.235,
+    0.395,
+    0.105,
+    0.02
+   ],
+   "tone": "#ffffff",
+   "form": "flat"
+  },
+  {
+   "id": "jug",
+   "plane": "mid",
+   "box": [
+    0.19,
+    0.26,
+    0.026,
+    0.14
+   ],
+   "tone": "#a04c1c",
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   }
+  },
+  {
+   "id": "lid",
+   "plane": "mid",
+   "box": [
+    0.19,
+    0.23,
+    0.026,
+    0.035
+   ],
+   "tone": "#e8ecf0",
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   }
+  },
+  {
+   "id": "floor",
+   "plane": "play",
+   "box": [
+    0,
+    0.6,
+    1,
+    0.4
+   ],
+   "tone": "#a4c4e4",
+   "form": {
+    "kind": "plane",
+    "pitch": 65,
+    "horizon": 0.5
+   },
+   "pattern": {
+    "kind": "tiles",
+    "cell": 0.14
+   }
+  }
+ ],
+ "light": {
+  "key": {
+   "azimuth": 60,
+   "elevation": 50,
+   "behind": false,
+   "color": "#ffe8c8",
+   "intensity": 0.8
+  },
+  "fill": {
+   "near": 0.42,
+   "far": 0.45
+  },
+  "haze": {
+   "color": "#c8e0e0",
+   "from": 0.2,
+   "to": 0.3
+  },
+  "lamps": [
+   {
+    "x": 0.5,
+    "y": 0.22,
+    "radius": 0.6,
+    "color": "#ffe0a0",
+    "plane": "far"
+   }
+  ],
+  "mirrors": []
+ },
+ "motion": [],
+ "regions": [
+  {
+   "name": "floor",
+   "box": [
+    0,
+    0.62,
+    1,
+    0.38
+   ],
+   "shape": "floor"
+  },
+  {
+   "name": "wall",
+   "box": [
+    0.04,
+    0.3,
+    0.1,
+    0.1
+   ],
+   "shape": "wall"
+  }
+ ]
+}

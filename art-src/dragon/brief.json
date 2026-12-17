@@ -1,0 +1,372 @@
+{
+ "size": [
+  260,
+  72
+ ],
+ "scene": [
+  1,
+  1
+ ],
+ "planes": [
+  "mid",
+  "far"
+ ],
+ "backdrop": true,
+ "shapes": [
+  {
+   "id": "sky",
+   "plane": "sky",
+   "box": [
+    0,
+    0,
+    1,
+    0.62
+   ],
+   "tone": "#1e1828",
+   "form": "flat"
+  },
+  {
+   "id": "wall",
+   "plane": "far",
+   "outline": [
+    [
+     0,
+     0.62
+    ],
+    [
+     0,
+     0.0
+    ],
+    [
+     1,
+     0.0
+    ],
+    [
+     1,
+     0.62
+    ]
+   ],
+   "tone": "#463a56",
+   "form": {
+    "kind": "plane",
+    "pitch": 0,
+    "ridged": {
+     "along": "v",
+     "period": 0.12,
+     "profile": "round"
+    }
+   },
+   "pattern": {
+    "kind": "clumps",
+    "cell": 0.06
+   }
+  },
+  {
+   "id": "stal",
+   "plane": "mid",
+   "outline": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     0.08
+    ],
+    [
+     0.94,
+     0.2
+    ],
+    [
+     0.9,
+     0.08
+    ],
+    [
+     0.82,
+     0.14
+    ],
+    [
+     0.76,
+     0.06
+    ],
+    [
+     0.66,
+     0.18
+    ],
+    [
+     0.6,
+     0.07
+    ],
+    [
+     0.48,
+     0.12
+    ],
+    [
+     0.4,
+     0.06
+    ],
+    [
+     0.3,
+     0.22
+    ],
+    [
+     0.24,
+     0.07
+    ],
+    [
+     0.14,
+     0.15
+    ],
+    [
+     0.08,
+     0.06
+    ],
+    [
+     0.03,
+     0.18
+    ],
+    [
+     0,
+     0.08
+    ]
+   ],
+   "tone": "#2a2234",
+   "form": "relief",
+   "pattern": {
+    "kind": "streaks",
+    "cell": 0.03
+   },
+   "cast": "form"
+  },
+  {
+   "id": "gold",
+   "plane": "mid",
+   "outline": [
+    [
+     0.3,
+     0.62
+    ],
+    [
+     0.36,
+     0.5
+    ],
+    [
+     0.42,
+     0.42
+    ],
+    [
+     0.5,
+     0.36
+    ],
+    [
+     0.58,
+     0.42
+    ],
+    [
+     0.64,
+     0.5
+    ],
+    [
+     0.7,
+     0.62
+    ]
+   ],
+   "tone": "#f0b828",
+   "form": {
+    "kind": "round",
+    "of": "dome"
+   },
+   "pattern": {
+    "kind": "clumps",
+    "cell": 0.02
+   },
+   "cast": "none"
+  },
+  {
+   "id": "chest",
+   "plane": "mid",
+   "box": [
+    0.74,
+    0.48,
+    0.12,
+    0.13
+   ],
+   "tone": "#7a4a2a",
+   "form": {
+    "kind": "round",
+    "of": "cylinderX"
+   },
+   "pattern": {
+    "kind": "boards",
+    "cell": 0.03
+   },
+   "cast": "form"
+  },
+  {
+   "id": "chestlid",
+   "plane": "mid",
+   "box": [
+    0.735,
+    0.445,
+    0.13,
+    0.045
+   ],
+   "tone": "#d0a040",
+   "form": {
+    "kind": "round",
+    "of": "cylinderX"
+   },
+   "cast": "form"
+  },
+  {
+   "id": "goblet",
+   "plane": "mid",
+   "box": [
+    0.2,
+    0.5,
+    0.03,
+    0.1
+   ],
+   "tone": "#e0b040",
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   },
+   "cast": "form"
+  },
+  {
+   "id": "torch_l",
+   "plane": "far",
+   "box": [
+    0.1,
+    0.28,
+    0.015,
+    0.05
+   ],
+   "tone": "#ffb050",
+   "role": "light",
+   "emis": 110,
+   "group": "torches"
+  },
+  {
+   "id": "torch_r",
+   "plane": "far",
+   "box": [
+    0.9,
+    0.26,
+    0.015,
+    0.05
+   ],
+   "tone": "#ffb050",
+   "role": "light",
+   "emis": 110,
+   "group": "torches"
+  },
+  {
+   "id": "floor",
+   "plane": "play",
+   "box": [
+    0,
+    0.6,
+    1,
+    0.4
+   ],
+   "tone": "#6a5a6e",
+   "form": {
+    "kind": "plane",
+    "pitch": 65,
+    "horizon": 0.5
+   },
+   "pattern": {
+    "kind": "tiles",
+    "cell": 0.2
+   }
+  }
+ ],
+ "light": {
+  "key": {
+   "azimuth": 60,
+   "elevation": 40,
+   "behind": false,
+   "color": "#a090d0",
+   "intensity": 0.9
+  },
+  "fill": {
+   "near": 0.3,
+   "far": 0.4
+  },
+  "haze": {
+   "color": "#2a2238",
+   "from": 0.5,
+   "to": 0.7
+  },
+  "lamps": [
+   {
+    "x": 0.105,
+    "y": 0.3,
+    "radius": 0.6,
+    "color": "#ffa040",
+    "plane": "far"
+   },
+   {
+    "x": 0.905,
+    "y": 0.28,
+    "radius": 0.6,
+    "color": "#ffa040",
+    "plane": "far"
+   },
+   {
+    "x": 0.5,
+    "y": 0.45,
+    "radius": 0.5,
+    "color": "#ffc060",
+    "plane": "mid"
+   },
+   {
+    "x": 0.5,
+    "y": 0.63,
+    "radius": 0.6,
+    "color": "#ffc060",
+    "plane": "play"
+   }
+  ],
+  "mirrors": []
+ },
+ "motion": [],
+ "regions": [
+  {
+   "name": "floor",
+   "box": [
+    0,
+    0.6,
+    1,
+    0.4
+   ],
+   "shape": "floor"
+  },
+  {
+   "name": "gold",
+   "box": [
+    0.3,
+    0.36,
+    0.4,
+    0.26
+   ],
+   "shape": "gold"
+  },
+  {
+   "name": "wall",
+   "box": [
+    0,
+    0.2,
+    1,
+    0.42
+   ],
+   "shape": "wall"
+  }
+ ]
+}

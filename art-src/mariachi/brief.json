@@ -1,0 +1,689 @@
+{
+ "size": [
+  260,
+  72
+ ],
+ "scene": [
+  1,
+  1
+ ],
+ "planes": [
+  "mid",
+  "far"
+ ],
+ "backdrop": true,
+ "shapes": [
+  {
+   "id": "sky",
+   "plane": "sky",
+   "box": [
+    0,
+    0,
+    1,
+    0.62
+   ],
+   "tone": "#40327a",
+   "form": "flat"
+  },
+  {
+   "id": "moon",
+   "plane": "sky",
+   "box": [
+    0.6,
+    0.2,
+    0.03,
+    0.1
+   ],
+   "kind": "ellipse",
+   "tone": "#f0ecd0",
+   "role": "light",
+   "emis": 95
+  },
+  {
+   "id": "roofs",
+   "plane": "far",
+   "outline": [
+    [
+     0,
+     0.56
+    ],
+    [
+     0,
+     0.34
+    ],
+    [
+     0.08,
+     0.34
+    ],
+    [
+     0.08,
+     0.28
+    ],
+    [
+     0.17,
+     0.28
+    ],
+    [
+     0.17,
+     0.38
+    ],
+    [
+     0.3,
+     0.38
+    ],
+    [
+     0.3,
+     0.3
+    ],
+    [
+     0.36,
+     0.24
+    ],
+    [
+     0.42,
+     0.3
+    ],
+    [
+     0.42,
+     0.4
+    ],
+    [
+     0.58,
+     0.4
+    ],
+    [
+     0.58,
+     0.32
+    ],
+    [
+     0.7,
+     0.32
+    ],
+    [
+     0.7,
+     0.26
+    ],
+    [
+     0.78,
+     0.26
+    ],
+    [
+     0.78,
+     0.36
+    ],
+    [
+     0.9,
+     0.36
+    ],
+    [
+     0.9,
+     0.3
+    ],
+    [
+     1,
+     0.3
+    ],
+    [
+     1,
+     0.56
+    ]
+   ],
+   "tone": "#2e2448",
+   "form": "relief",
+   "pattern": {
+    "kind": "courses",
+    "cell": 0.05
+   },
+   "edge": {
+    "kind": "step",
+    "amp": 0.02,
+    "cell": 0.05
+   }
+  },
+  {
+   "id": "kiosko",
+   "plane": "far",
+   "outline": [
+    [
+     0.45,
+     0.34
+    ],
+    [
+     0.47,
+     0.27
+    ],
+    [
+     0.5,
+     0.22
+    ],
+    [
+     0.53,
+     0.19
+    ],
+    [
+     0.56,
+     0.22
+    ],
+    [
+     0.59,
+     0.27
+    ],
+    [
+     0.61,
+     0.34
+    ]
+   ],
+   "tone": "#7a6aa0",
+   "form": {
+    "kind": "round",
+    "of": "dome"
+   },
+   "pattern": "none"
+  },
+  {
+   "id": "kiosko_base",
+   "plane": "far",
+   "box": [
+    0.46,
+    0.34,
+    0.14,
+    0.22
+   ],
+   "tone": "#4a3c66",
+   "form": {
+    "kind": "plane",
+    "pitch": 0,
+    "ridged": {
+     "along": "v",
+     "period": 0.035,
+     "profile": "step"
+    }
+   },
+   "pattern": "none"
+  },
+  {
+   "id": "win1",
+   "plane": "far",
+   "box": [
+    0.11,
+    0.38,
+    0.02,
+    0.06
+   ],
+   "tone": "#ffc070",
+   "role": "light",
+   "emis": 95,
+   "group": "wins"
+  },
+  {
+   "id": "win2",
+   "plane": "far",
+   "box": [
+    0.73,
+    0.33,
+    0.015,
+    0.07
+   ],
+   "tone": "#ffb060",
+   "role": "light",
+   "emis": 95,
+   "group": "wins"
+  },
+  {
+   "id": "win3",
+   "plane": "far",
+   "box": [
+    0.93,
+    0.4,
+    0.02,
+    0.05
+   ],
+   "tone": "#ffc070",
+   "role": "light",
+   "emis": 95,
+   "group": "wins"
+  },
+  {
+   "id": "bunting1",
+   "plane": "mid",
+   "outline": [
+    [
+     0,
+     0
+    ],
+    [
+     0.3,
+     0
+    ],
+    [
+     0.3,
+     0.06
+    ],
+    [
+     0.14,
+     0.2
+    ],
+    [
+     0,
+     0.12
+    ]
+   ],
+   "tone": "#e8508a",
+   "form": "flat",
+   "edge": {
+    "kind": "scallop",
+    "amp": 0.05,
+    "cell": 0.04
+   },
+   "transl": 0.5,
+   "cast": "none",
+   "group": "bunting"
+  },
+  {
+   "id": "bunting2",
+   "plane": "mid",
+   "outline": [
+    [
+     0.29,
+     0
+    ],
+    [
+     0.7,
+     0
+    ],
+    [
+     0.7,
+     0.1
+    ],
+    [
+     0.47,
+     0.15
+    ],
+    [
+     0.29,
+     0.05
+    ]
+   ],
+   "tone": "#f09030",
+   "form": "flat",
+   "edge": {
+    "kind": "scallop",
+    "amp": 0.05,
+    "cell": 0.04
+   },
+   "transl": 0.5,
+   "cast": "none",
+   "group": "bunting"
+  },
+  {
+   "id": "bunting3",
+   "plane": "mid",
+   "outline": [
+    [
+     0.69,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     0.05
+    ],
+    [
+     0.88,
+     0.22
+    ],
+    [
+     0.69,
+     0.09
+    ]
+   ],
+   "tone": "#9a50d0",
+   "form": "flat",
+   "edge": {
+    "kind": "scallop",
+    "amp": 0.05,
+    "cell": 0.04
+   },
+   "transl": 0.5,
+   "cast": "none",
+   "group": "bunting"
+  },
+  {
+   "id": "arch",
+   "plane": "mid",
+   "outline": [
+    [
+     0.05,
+     0.62
+    ],
+    [
+     0.05,
+     0.32
+    ],
+    [
+     0.07,
+     0.23
+    ],
+    [
+     0.13,
+     0.17
+    ],
+    [
+     0.19,
+     0.16
+    ],
+    [
+     0.25,
+     0.17
+    ],
+    [
+     0.31,
+     0.23
+    ],
+    [
+     0.33,
+     0.32
+    ],
+    [
+     0.33,
+     0.62
+    ],
+    [
+     0.29,
+     0.62
+    ],
+    [
+     0.29,
+     0.33
+    ],
+    [
+     0.27,
+     0.27
+    ],
+    [
+     0.23,
+     0.235
+    ],
+    [
+     0.19,
+     0.225
+    ],
+    [
+     0.15,
+     0.235
+    ],
+    [
+     0.11,
+     0.27
+    ],
+    [
+     0.09,
+     0.33
+    ],
+    [
+     0.09,
+     0.62
+    ]
+   ],
+   "tone": "#e88a20",
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   },
+   "pattern": {
+    "kind": "clumps",
+    "cell": 0.03
+   },
+   "edge": {
+    "kind": "scallop",
+    "amp": 0.02,
+    "cell": 0.025
+   },
+   "cast": "form"
+  },
+  {
+   "id": "lantern",
+   "plane": "mid",
+   "box": [
+    0.18,
+    0.28,
+    0.025,
+    0.07
+   ],
+   "tone": "#ffc060",
+   "role": "light",
+   "emis": 110
+  },
+  {
+   "id": "table",
+   "plane": "mid",
+   "box": [
+    0.7,
+    0.46,
+    0.24,
+    0.16
+   ],
+   "tone": "#7a3a5a",
+   "form": {
+    "kind": "plane",
+    "pitch": 10
+   },
+   "pattern": {
+    "kind": "panels",
+    "cell": 0.08
+   },
+   "cast": "form"
+  },
+  {
+   "id": "tabletop",
+   "plane": "mid",
+   "box": [
+    0.69,
+    0.43,
+    0.26,
+    0.04
+   ],
+   "tone": "#e0d0c0",
+   "form": {
+    "kind": "plane",
+    "pitch": 50
+   },
+   "cast": "form"
+  },
+  {
+   "id": "skullbread",
+   "plane": "mid",
+   "box": [
+    0.75,
+    0.37,
+    0.05,
+    0.07
+   ],
+   "kind": "ellipse",
+   "tone": "#c08a50",
+   "form": {
+    "kind": "round",
+    "of": "dome"
+   },
+   "cast": "form"
+  },
+  {
+   "id": "flowers",
+   "plane": "mid",
+   "box": [
+    0.84,
+    0.33,
+    0.06,
+    0.1
+   ],
+   "kind": "ellipse",
+   "tone": "#f0a020",
+   "form": {
+    "kind": "round",
+    "of": "dome"
+   },
+   "pattern": {
+    "kind": "clumps",
+    "cell": 0.025
+   },
+   "cast": "form"
+  },
+  {
+   "id": "candle1",
+   "plane": "mid",
+   "box": [
+    0.72,
+    0.36,
+    0.008,
+    0.07
+   ],
+   "tone": "#ffd890",
+   "role": "light",
+   "emis": 100,
+   "group": "candles"
+  },
+  {
+   "id": "candle2",
+   "plane": "mid",
+   "box": [
+    0.815,
+    0.38,
+    0.008,
+    0.05
+   ],
+   "tone": "#ffd890",
+   "role": "light",
+   "emis": 100,
+   "group": "candles"
+  },
+  {
+   "id": "candle3",
+   "plane": "mid",
+   "box": [
+    0.92,
+    0.35,
+    0.008,
+    0.08
+   ],
+   "tone": "#ffd890",
+   "role": "light",
+   "emis": 100,
+   "group": "candles"
+  },
+  {
+   "id": "floor",
+   "plane": "play",
+   "box": [
+    0,
+    0.6,
+    1,
+    0.4
+   ],
+   "tone": "#4e4262",
+   "form": {
+    "kind": "plane",
+    "pitch": 65,
+    "horizon": 0.5
+   },
+   "pattern": {
+    "kind": "tiles",
+    "cell": 0.2
+   }
+  }
+ ],
+ "light": {
+  "key": {
+   "azimuth": 40,
+   "elevation": 40,
+   "behind": false,
+   "color": "#9aa0e0",
+   "intensity": 1.1
+  },
+  "fill": {
+   "near": 0.32,
+   "far": 0.42
+  },
+  "haze": {
+   "color": "#3a2a5a",
+   "from": 0.25,
+   "to": 0.45
+  },
+  "lamps": [
+   {
+    "x": 0.19,
+    "y": 0.34,
+    "radius": 0.7,
+    "color": "#ffa040",
+    "plane": "mid"
+   },
+   {
+    "x": 0.82,
+    "y": 0.4,
+    "radius": 0.6,
+    "color": "#ffb050",
+    "plane": "mid"
+   },
+   {
+    "x": 0.19,
+    "y": 0.61,
+    "radius": 0.4,
+    "color": "#ffa040",
+    "plane": "play"
+   },
+   {
+    "x": 0.82,
+    "y": 0.61,
+    "radius": 0.4,
+    "color": "#ffb050",
+    "plane": "play"
+   }
+  ],
+  "mirrors": []
+ },
+ "motion": [],
+ "regions": [
+  {
+   "name": "floor",
+   "box": [
+    0,
+    0.6,
+    1,
+    0.4
+   ],
+   "shape": "floor"
+  },
+  {
+   "name": "arch",
+   "box": [
+    0.06,
+    0.18,
+    0.26,
+    0.44
+   ],
+   "shape": "arch"
+  },
+  {
+   "name": "kiosko",
+   "box": [
+    0.44,
+    0.16,
+    0.18,
+    0.4
+   ],
+   "shape": "kiosko"
+  },
+  {
+   "name": "ofrenda",
+   "box": [
+    0.69,
+    0.33,
+    0.26,
+    0.29
+   ],
+   "shape": "table"
+  }
+ ]
+}

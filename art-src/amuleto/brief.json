@@ -1,0 +1,27 @@
+{
+  "size": [260, 72], "scene": [1, 1], "planes": ["mid", "far"], "backdrop": false,
+  "shapes": [
+    { "id": "wall", "plane": "far", "box": [0, 0, 1, 0.62], "tone": "#4a3a5a", "form": "flat", "pattern": { "kind": "courses", "cell": 0.1 } },
+    { "id": "arch1", "plane": "far", "box": [0.1, 0.12, 0.12, 0.5], "tone": "#1e1628", "role": "opening", "group": "arch" },
+    { "id": "arch2", "plane": "far", "box": [0.78, 0.12, 0.12, 0.5], "tone": "#1e1628", "role": "opening", "group": "arch" },
+    { "id": "altar", "plane": "mid", "box": [0.4, 0.4, 0.2, 0.22], "tone": "#7a6a7e", "form": "flat", "pattern": { "kind": "courses", "cell": 0.08 } },
+    { "id": "candle1", "plane": "mid", "box": [0.43, 0.32, 0.015, 0.08], "tone": "#e8d8b0", "form": { "kind": "round", "of": "cylinder" }, "group": "candle" },
+    { "id": "candle2", "plane": "mid", "box": [0.55, 0.3, 0.015, 0.1], "tone": "#e8d8b0", "form": { "kind": "round", "of": "cylinder" }, "group": "candle" },
+    { "id": "flame1", "plane": "mid", "box": [0.43, 0.27, 0.015, 0.05], "tone": "#ffc060", "role": "light", "emis": 110, "group": "flame" },
+    { "id": "flame2", "plane": "mid", "box": [0.55, 0.25, 0.015, 0.05], "tone": "#ffc060", "role": "light", "emis": 110, "group": "flame" },
+    { "id": "floor", "plane": "play", "box": [0, 0.6, 1, 0.4], "tone": "#5a4a62", "form": { "kind": "plane", "pitch": 55 }, "pattern": { "kind": "clumps", "cell": 0.1 } }
+  ],
+  "light": {
+    "key": { "azimuth": 90, "elevation": 50, "behind": false, "color": "#9080c0", "intensity": 0.6 },
+    "fill": { "near": 0.28, "far": 0.36 },
+    "haze": { "color": "#3a2e4a", "from": 0.3, "to": 0.5 },
+    "lamps": [ { "x": 0.44, "y": 0.29, "radius": 0.8, "color": "#ffa850", "plane": "mid" }, { "x": 0.56, "y": 0.27, "radius": 0.8, "color": "#ffa850", "plane": "mid" } ],
+    "mirrors": []
+  },
+  "motion": [],
+  "regions": [
+    { "name": "floor", "box": [0, 0.6, 1, 0.4], "shape": "floor" },
+    { "name": "wall", "box": [0, 0, 1, 0.62], "shape": "wall" },
+    { "name": "altar", "box": [0.4, 0.4, 0.2, 0.22], "shape": "altar" }
+  ]
+}
