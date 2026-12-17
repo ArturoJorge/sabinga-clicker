@@ -46,8 +46,9 @@ const GLOBALS := [
 	{"id": "reloj",   "name": "Reloj de arena",   "desc": "+%d%% de producción mientras no jugás",       "values": [10, 15, 20, 25, 30],    "cost": 5000.0, "growth": 4.0, "max": 5,  "icon": "res://assets/hourglass.png"},
 ]
 ## Tiers: las mismas mejoras con números más altos. El tier 1 está siempre; los demás
-## los abre cada uno su nodo del árbol ("tier2" a "tier5"). Cada tier lleva el contorno de esta calidad.
-const TIER_QUALITY := ["normal", "brillante", "sinergico", "dorado", "sabinga"]
+## los abre cada uno su nodo del árbol ("tier2" a "tier5"). Se ven de bronce, plata, oro, diamante
+## y cósmico, como los niveles de la calavera (metal.gdshaderinc).
+const TIERS := 5
 const TIER_COST := 10000.0         # cada tier cuesta x10.000 más que el anterior
 ## GLOBALS x 5 tiers. Cada tier es una mejora global más; ids "vela", "vela:2", ... "vela:5"
 static var ALL_GLOBALS := _build_globals()
@@ -77,11 +78,27 @@ const MODIFIERS := {
 }
 
 # ---------------------------------------------------------------------------
+# Materiales: otro sorteo de cada unidad comprada, aparte del modificador (los dos se
+# multiplican). El índice es el material de la unidad; cada uno sale recién con su nodo
+# ("metal1" a "metal5"). chance = probabilidad por unidad; el aspecto es metal.gdshaderinc.
+# ---------------------------------------------------------------------------
+const METALS := [
+	{"name": "",                 "color": Color("c8c8c8"), "chance": 0.0,   "mult": 1.0},
+	{"name": "Bronce",           "color": Color("d98a52"), "chance": 0.25,  "mult": 3.0},
+	{"name": "Plata",            "color": Color("c4d2e8"), "chance": 0.15,  "mult": 6.0},
+	{"name": "Oro",              "color": Color("ffd34d"), "chance": 0.08,  "mult": 12.0},
+	{"name": "Diamante",         "color": Color("7fe6ff"), "chance": 0.04,  "mult": 25.0},
+	{"name": "Material cósmico", "color": Color("c77dff"), "chance": 0.015, "mult": 75.0},
+]
+
+# ---------------------------------------------------------------------------
 # Renacer: al renacer perdés puntos, unidades y mejoras globales, y ganás
 # Puntos de Renacer con lo ganado en esta vida. Dentro de una vida cada punto
 # cuesta más que el anterior (REBIRTH_BASE * REBIRTH_GROWTH^k, k = puntos de esta
-# vida): conviene renacer seguido. Cada renacer que hiciste abarata los puntos
-# un REBIRTH_EASE (10 %) más, así que avanzar los hace cada vez más fáciles.
+# vida). Además cada nivel comprado del árbol los encarece x REBIRTH_PER_LEVEL (todos menos
+# Renacer fértil, que los abarata) y cada renacer hecho x REBIRTH_PER_REBIRTH.
+# Una vida de menos de REBIRTH_FULL_SECONDS cobra solo (tiempo / total)^2 de sus puntos: los
+# precios solos no frenan renacer a cada rato, porque los primeros puntos siempre son baratos.
 #
 # El árbol: cada nodo tiene niveles. Nivel n+1 cuesta cost * growth^n.
 #   max = nivel máximo; req = aparece y se puede comprar con AL MENOS UNO de estos en nivel 1+
@@ -93,7 +110,9 @@ const MODIFIERS := {
 const REBIRTH_ICON := "res://assets/rebirth-point.png"
 const REBIRTH_BASE := 100000.0
 const REBIRTH_GROWTH := 1.25
-const REBIRTH_EASE := 0.1
+const REBIRTH_PER_LEVEL := 1.2
+const REBIRTH_PER_REBIRTH := 1.1
+const REBIRTH_FULL_SECONDS := 1200.0
 ## Cuánto multiplica el click cada nivel de la calavera (nodos calavera1 a calavera5).
 const SKULL_MULT := [2.0, 2.0, 3.0, 3.0, 5.0]
 const TREE := [
@@ -112,6 +131,12 @@ const TREE := [
 	{"id": "papu_awards",   "name": "Sabinga Awards",    "desc": "Cada El Papu da +1% a toda la producción",  "cost": 40, "growth": 2.5, "max": 3, "req": ["juan_ruido", "dragon_halcon", "ovni_cerdo"], "pos": Vector2(-950, 0)},
 	{"id": "ofrenda_catboy", "name": "Pacto felino", "desc": "Los Catboys producen +4% por cada Ofrenda",  "cost": 12, "growth": 2.6, "max": 3, "req": ["taco_pez"], "pos": Vector2(-530, -265)},
 	{"id": "ofrenda_suerte", "name": "Pata de cabra", "desc": "Las Ofrendas producen +5% por cada punto de Suerte", "cost": 12, "growth": 2.6, "max": 3, "req": ["geko_ajolote"], "pos": Vector2(-520, 290)},
+	# Materiales de los productores: cada nodo suma el suyo al sorteo de cada compra (METALS)
+	{"id": "metal1", "name": "Productores de bronce", "desc": "Cada productor que comprás tiene 25% de chance de salir de bronce: x3 su producción", "cost": 25, "growth": 1.0, "max": 1, "req": ["ofrenda_catboy"], "pos": Vector2(-680, -345)},
+	{"id": "metal2", "name": "Productores de plata", "desc": "Cada productor que comprás tiene 15% de chance de salir de plata: x6 su producción", "cost": 70, "growth": 1.0, "max": 1, "req": ["metal1"], "pos": Vector2(-830, -400)},
+	{"id": "metal3", "name": "Productores de oro", "desc": "Cada productor que comprás tiene 8% de chance de salir de oro: x12 su producción", "cost": 180, "growth": 1.0, "max": 1, "req": ["metal2"], "pos": Vector2(-990, -375)},
+	{"id": "metal4", "name": "Productores de diamante", "desc": "Cada productor que comprás tiene 4% de chance de salir de diamante: x25 su producción", "cost": 400, "growth": 1.0, "max": 1, "req": ["metal3"], "pos": Vector2(-1110, -275)},
+	{"id": "metal5", "name": "Productores cósmicos", "desc": "Cada productor que comprás tiene 1.5% de chance de salir de material cósmico: x75 su producción", "cost": 900, "growth": 1.0, "max": 1, "req": ["metal4"], "pos": Vector2(-1090, -145)},
 	# Click: los golpes a la calavera y sus niveles (cada "Calavera de" le cambia el aspecto: skull.gdshader)
 	{"id": "puno",      "name": "Puño de hueso",     "desc": "x2 Sabinga por click",                              "cost": 4,  "growth": 2.0, "max": 5,  "req": ["renacido"],               "pos": Vector2(0, -160)},
 	{"id": "dedo_geko", "name": "Dedos pegajosos",   "desc": "Cada Dedo da +0.2 por click por cada Geko",         "cost": 5,  "growth": 2.6, "max": 3,  "req": ["puno"],               "pos": Vector2(-170, -245)},
@@ -148,7 +173,7 @@ const TREE := [
 	{"id": "mil_manos", "name": "Mil manos",         "desc": "Nuevo bono del taco dorado: la calavera se clickea sola", "cost": 12, "growth": 1.0, "max": 1, "req": ["taquero", "festin"],  "pos": Vector2(720, 135)},
 	{"id": "taco_suerte", "name": "Taco de la suerte", "desc": "Nuevo bono del taco dorado: todo sale con modificador", "cost": 15, "growth": 1.0, "max": 1, "req": ["mil_manos", "memoria"], "pos": Vector2(880, 235)},
 	# Estrellas misteriosas: una al final de cada rama. Se abren con toda la rama al máximo y no tienen tope.
-	{"id": "hermandad",   "name": "Hermandad Sabinga", "desc": "Cada productor distinto que tenés da +10% a toda la producción", "cost": 50, "growth": 1.5, "max": 0, "star": true, "req": ["papu_awards", "ofrenda_catboy", "ofrenda_suerte"], "pos": Vector2(-1140, -5)},
+	{"id": "hermandad",   "name": "Hermandad Sabinga", "desc": "Cada productor distinto que tenés da +10% a toda la producción", "cost": 50, "growth": 1.5, "max": 0, "star": true, "req": ["papu_awards", "ofrenda_catboy", "ofrenda_suerte", "metal5"], "pos": Vector2(-1140, -5)},
 	{"id": "dedo_eterno", "name": "Dedo eterno",      "desc": "Mantené presionada la calavera (o espacio) y se clickea sola: 10 clicks por segundo, +5 por cada nivel extra", "cost": 50, "growth": 1.5, "max": 0, "star": true, "req": ["calavera5"], "pos": Vector2(0, -715)},
 	{"id": "coleccion",   "name": "Colección cósmica", "desc": "Cada calidad que descubriste da +1% a toda la producción", "cost": 50, "growth": 1.5, "max": 0, "star": true, "req": ["ancestral"], "pos": Vector2(0, 640)},
 	{"id": "herencia",    "name": "Herencia eterna",  "desc": "Cada vez que renaciste da +5% a toda la producción", "cost": 50, "growth": 1.5, "max": 0, "star": true, "req": ["tier5", "taco_suerte", "delivery"], "pos": Vector2(1140, 5)},
@@ -169,6 +194,8 @@ const POWERUPS := {
 	"manos":   {"name": "Mil manos",       "desc": "La calavera se clickea sola 10 veces por segundo", "seconds": 30.0, "color": Color("5ad1ff"), "unlock": "mil_manos"},
 	"suerte":  {"name": "Taco de la suerte", "desc": "Todas las compras salen con modificador y los raros x3", "seconds": 60.0, "color": Color("ff6ad5"), "unlock": "taco_suerte"},
 	"serenata": {"name": "Serenata",       "desc": "x%d a la producción y los clicks",              "seconds": 60.0, "color": Color("ffa94d"), "minigame": true},
+	"sacrificio": {"name": "Sacrificio",   "desc": "x%s a la producción y los clicks",              "seconds": 60.0, "color": Color("ff5a5a"), "minigame": true},
+	"torre":   {"name": "Torre de panqueques", "desc": "x%s a la producción y los clicks",          "seconds": 60.0, "color": Color("f2b25c"), "minigame": true},
 	"premio":  {"name": "Sabinga Award",   "desc": "%s produce x3",                                 "seconds": 90.0, "color": Color("ffe9a0"), "minigame": true},
 }
 const FRENZY_MULT := 20.0
@@ -188,6 +215,8 @@ const TACO_LIFE := 12.0            # segundos que se queda si no lo clickeás
 const UFO_EVERY := Vector2(90.0, 180.0)
 const UFO_LIFE := 9.0
 const MINIGAMES := {
+	"ofrenda":  {"button": "Sacrificar",     "cooldown": 300.0},   # sin pantalla: es solo el botón
+	"pancakes": {"button": "Atrapar panqueques", "cooldown": 300.0},
 	"mariachi": {"button": "Tocar serenata", "cooldown": 180.0},
 	"hacker":   {"button": "Hackear",        "cooldown": 300.0},
 	"papu":     {"button": "Sabinga Awards", "cooldown": 300.0},
@@ -201,6 +230,8 @@ const HACKS := [
 	{"name": "Banco de la deepweb", "minutes": 15.0, "length": 16, "seconds": 12.0},
 ]
 const AWARD_MULT := 3.0
+const SACRIFICE_BONUS := 0.1        # lo que suma cada Ofrenda sacrificada
+const PANCAKE_BONUS := 0.1          # lo que suma cada panqueque de la torre
 
 
 static func gen(id: String) -> Dictionary:
@@ -208,6 +239,12 @@ static func gen(id: String) -> Dictionary:
 		if g.id == id:
 			return g
 	return {}
+
+
+## "Geko", o "Geko de bronce" si la unidad es de un material.
+static func unit_name(unit: Dictionary) -> String:
+	var metal: int = unit.get("metal", 0)
+	return gen(unit.gen).name + (" de " + METALS[metal].name.to_lower() if metal > 0 else "")
 
 
 static func perk(id: String) -> Dictionary:
@@ -238,7 +275,7 @@ static func tier_id(base_id: String, tier: int) -> String:
 
 static func _build_globals() -> Array:
 	var all := []
-	for tier in range(1, TIER_QUALITY.size() + 1):
+	for tier in range(1, TIERS + 1):
 		for g in GLOBALS:
 			var t: Dictionary = g.duplicate()
 			t.id = tier_id(g.id, tier)
@@ -252,7 +289,7 @@ static func _build_globals() -> Array:
 	return all
 
 
-## 1234567 -> "1.23M"
+## 1234567 -> "1.23M". Después de Dc (10^33) siguen AA, AB... AZ, BA...
 static func fmt(n: float) -> String:
 	if n < 100.0:
 		return ("%.1f" % n).trim_suffix(".0")
@@ -260,7 +297,8 @@ static func fmt(n: float) -> String:
 		return "%d" % int(n)
 	var suffixes := ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"]
 	var i := 0
-	while n >= 1000.0 and i < suffixes.size() - 1:
+	while n >= 1000.0:
 		n /= 1000.0
 		i += 1
-	return "%.2f%s" % [n, suffixes[i]]
+	var k := i - suffixes.size()
+	return "%.2f%s" % [n, suffixes[i] if k < 0 else char(65 + k / 26) + char(65 + k % 26)]

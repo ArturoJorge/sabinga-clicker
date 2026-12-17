@@ -116,8 +116,12 @@ save('bolsillo', (glyph(['   ######   ', '    ####    ', '   yyyyyy   ', '  ####
 save('regateo', (geko, 0, 0), (tag, 6, 9))
 pair('fertil', soul, soul.transpose(Image.FLIP_LEFT_RIGHT), 8, 4)
 save('eco', (candle, -2, 0), (tag, 5, 9))
-for n, col in ((2, (126, 224, 129)), (3, BLUE), (4, GOLD), (5, PINK)):
-    save(f'tier{n}', (tint(amulet, tuple(c // 4 for c in col), col), 0, 0), (text(str(n), W), 11, 9))
+METALS = [((70, 28, 12), (245, 165, 100)), ((60, 72, 100), (240, 246, 255)), ((120, 55, 5), (255, 225, 95)),
+          ((20, 95, 155), (170, 245, 255)), ((45, 20, 110), (235, 130, 255))]   # bronce, plata, oro, diamante, cósmico
+for n in range(2, 6):
+    save(f'tier{n}', (tint(amulet, *METALS[n - 1]), 0, 0), (text(str(n), W), 11, 9))
+for n, m in enumerate(METALS, 1):
+    save(f'metal{n}', (tint(geko, *m), 0, 0), (tint(taco, *m), 7, 6))
 # Taco dorado
 pair('antojo', gold(taco), clock)
 pair('festin', gold(taco), gold(taco), 6, 7)
@@ -127,8 +131,7 @@ save('delivery', (glyph(['#####', '     ', ' ####', '     ', '#####'], {'#': W})
 save('impulso', (finger, 0, 0), (clock, 8, 5))
 bone = Image.open('assets/sabinga-skull.png').convert('RGBA').crop((25, 37, 91, 111)).resize((22, 25), Image.BOX)
 bone.putalpha(bone.getchannel('A').point(lambda a: 255 if a > 110 else 0))
-for n, (dark, light) in enumerate([((70, 28, 12), (245, 165, 100)), ((60, 72, 100), (240, 246, 255)), ((120, 55, 5), (255, 225, 95)),
-                                   ((20, 95, 155), (170, 245, 255)), ((45, 20, 110), (235, 130, 255))], 1):
+for n, (dark, light) in enumerate(METALS, 1):
     save(f'calavera{n}', (tint(bone, dark, light), 0, 0), *([(star, 15, 16)] if n == 5 else []))
 # Estrellas del final de cada rama
 save('hermandad', (cat, -7, 5), (pig, 7, 5), (geko, 0, -4))

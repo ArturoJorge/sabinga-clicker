@@ -59,8 +59,8 @@ func _next() -> void:
 	var m: Dictionary = Data.MODIFIERS[unit.mod]
 	_color = m.color
 	_icon.texture = load(g.icon)
-	_icon.material = Fx.outline_for(unit.mod)
-	_name.text = "%s %s" % [g.name, m.name.to_upper()]
+	_icon.material = Fx.outline_for(unit.mod, unit.get("metal", 0))
+	_name.text = "%s %s" % [Data.unit_name(unit), m.name.to_upper()]
 	_name.add_theme_color_override("font_color", _color)
 	_desc.text = m.desc
 	_left = SHOW_SECONDS

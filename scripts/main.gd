@@ -15,6 +15,7 @@ const TacoScript = preload("res://scripts/golden_taco.gd")
 const UfoScript = preload("res://scripts/ufo.gd")
 ## Minijuego de cada productor que tiene botón en su franja (Data.MINIGAMES)
 const MINIGAME_SCRIPTS := {
+	"pancakes": preload("res://scripts/pancakes.gd"),
 	"mariachi": preload("res://scripts/serenata.gd"),
 	"hacker": preload("res://scripts/hackeo.gd"),
 	"papu": preload("res://scripts/awards.gd"),
@@ -27,6 +28,9 @@ const MUTED := Color("ddd0e8")
 const TOO_EXPENSIVE := Color("ff8a94")   # precio que no te alcanza, como en el árbol
 const ACCENT := Color("ff6ad5")
 const GOLD := Color("ffd34d")
+## Con 100 % de crítico o más, color del número según cuántos críticos salieron (x10, x20...);
+## los que se pasan de la lista son multicolor.
+const CRIT_COLORS := [ACCENT, Color("5ad1ff"), Color("7ee081"), GOLD, Color("ff7a3d")]
 
 const STRIP_H := 144
 const ICON_PX := 48
@@ -50,12 +54,14 @@ var _tree: Control
 var _ring: Control
 var _rebirth_label: Label
 var _tree_btn: Button
-var _mods_toggle: Button
 var _mods_box: GridContainer
+var _metals_box: GridContainer
+var _metals_toggle: Button
 var _hover: PanelContainer
 var _hover_label: Label
 var _buffs_label: RichTextLabel
 var _summon_btn: Button
+var _sacrifice_btn: Button
 var _minigames := {}     # gen_id -> {screen, button}
 var _ufo: Control
 var _auto_clicks := 0.0
@@ -81,6 +87,7 @@ func _ready() -> void:
 	Game.reborn.connect(_on_reborn)
 	Game.game_reset.connect(func() -> void: get_tree().reload_current_scene())
 	Game.unit_upgraded.connect(_on_unit_upgraded)
+	Game.sacrificed.connect(_refresh_scenes)
 	Game.powerup.connect(func(id: String, secs: float) -> void:
 		var pu: Dictionary = Data.POWERUPS[id]
 		_show_toast("[color=#%s][b]¡%s![/b][/color] %s%s" % [pu.color.to_html(false), pu.name.to_upper(), Game.buff_desc(id),
@@ -155,8 +162,10 @@ func _on_skull_clicked(global_pos: Vector2) -> void:
 
 func _show_click(global_pos: Vector2, amount: float, crits: int) -> void:
 	if crits > 0:
-		var times := " x%d" % crits if crits > 1 else ""
-		_float_text(global_pos, "¡CRÍTICO%s! +%s" % [times, Data.fmt(amount)], ACCENT, mini(26 + 4 * crits, 46))
+		# con crítico asegurado la palabra sobra: lo dice el color
+		var text := ("+" if Game.crit_chance() >= 1.0 else "¡CRÍTICO! +") + Data.fmt(amount)
+		var rainbow := crits > CRIT_COLORS.size()
+		_float_text(global_pos, text, Color.WHITE if rainbow else CRIT_COLORS[crits - 1], mini(26 + 4 * crits, 46), rainbow)
 	else:
 		_float_text(global_pos, "+" + Data.fmt(amount), Color.WHITE, 22)
 
@@ -170,12 +179,14 @@ func _on_units_bought(bought: Array) -> void:
 		return
 	var m: Dictionary = Data.MODIFIERS[unit.mod]
 	if unit.mod == "normal":
-		_show_toast("[color=#c8c8c8]%s (normal)[/color]" % g.name)
+		var metal: int = unit.get("metal", 0)
+		_show_toast("[color=#%s]%s[/color]" % [Data.METALS[metal].color.to_html(false),
+				"%s (x%d producción)" % [Data.unit_name(unit), int(Data.METALS[metal].mult)] if metal > 0 else g.name + " (normal)"])
 		return
 	if Game.is_new_quality(unit):
 		return   # calidad nueva: la muestra la revelación en el centro de la pantalla
 	_show_toast("¡%s [color=#%s][b]%s[/b][/color]!\n[font_size=15][color=#bba7c9]%s[/color][/font_size]"
-			% [g.name, m.color.to_html(false), m.name.to_upper(), m.desc])
+			% [Data.unit_name(unit), m.color.to_html(false), m.name.to_upper(), m.desc])
 	if m.rarity >= 2:
 		_flash_screen(m.color)
 
@@ -189,7 +200,20 @@ func _toast_bulk(g: Dictionary, bought: Array) -> void:
 	for id in Data.MODIFIERS:
 		if counts.has(id):
 			parts.append("[color=#%s]%d %s[/color]" % [Data.MODIFIERS[id].color.to_html(false), counts[id], Data.MODIFIERS[id].name])
-	_show_toast("%s +%d\n[font_size=15]%s[/font_size]" % [g.name, bought.size(), " · ".join(parts)])
+	var metals := {}
+	for u in bought:
+		metals[u.metal] = metals.get(u.metal, 0) + 1
+	var line := _metals_bbcode(metals)
+	_show_toast("%s +%d\n[font_size=15]%s[/font_size]" % [g.name, bought.size(), " · ".join(parts) + ("\n" + line if line != "" else "")])
+
+
+## "2 Bronce · 1 Oro", cada uno de su color; "" si no hay ninguno.
+static func _metals_bbcode(counts: Dictionary) -> String:
+	var parts := PackedStringArray()
+	for i in range(1, Data.METALS.size()):
+		if counts.has(i):
+			parts.append("[color=#%s]%d %s[/color]" % [Data.METALS[i].color.to_html(false), counts[i], Data.METALS[i].name])
+	return " · ".join(parts)
 
 
 ## Bonos activos del taco dorado: una línea con cada uno y su tiempo.
@@ -247,12 +271,17 @@ func _update_minigames() -> void:
 		var cd: float = Game.cooldowns.get(id, 0.0)
 		b.text = Data.MINIGAMES[id].button + (" en %d s" % ceili(cd) if cd > 0.0 else "")
 		b.disabled = not Game.minigame_ready(id)
+	var wait: float = Game.cooldowns.get("ofrenda", 0.0)
+	var n := Game.sacrifice_count()
+	_sacrifice_btn.text = Data.MINIGAMES.ofrenda.button + (" en %d s" % ceili(wait) if wait > 0.0
+			else " %d · x%s" % [n, Data.fmt(1.0 + Data.SACRIFICE_BONUS * n)])
+	_sacrifice_btn.disabled = not Game.minigame_ready("ofrenda")
 
 
 func _on_unit_upgraded(unit: Dictionary) -> void:
 	_refresh_scenes()
 	var m: Dictionary = Data.MODIFIERS[unit.mod]
-	_show_toast("El Ovni devolvió: %s [color=#%s][b]%s[/b][/color]" % [Data.gen(unit.gen).name, m.color.to_html(false), m.name.to_upper()])
+	_show_toast("El Ovni devolvió: %s [color=#%s][b]%s[/b][/color]" % [Data.unit_name(unit), m.color.to_html(false), m.name.to_upper()])
 	_flash_screen(m.color)
 
 
@@ -269,7 +298,7 @@ func _on_global_bought(id: String) -> void:
 
 # --- Feedback visual ----------------------------------------------------------
 
-func _float_text(global_pos: Vector2, text: String, col: Color, size: int) -> void:
+func _float_text(global_pos: Vector2, text: String, col: Color, size: int, rainbow := false) -> void:
 	if _covered():   # Mil manos sigue clickeando con otra pantalla abierta: sin números encima
 		return
 	var l := _label(text, size, col)
@@ -281,6 +310,8 @@ func _float_text(global_pos: Vector2, text: String, col: Color, size: int) -> vo
 	var t := create_tween().set_parallel()
 	t.tween_property(l, "position:y", l.position.y - 90, 0.9).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	t.tween_property(l, "modulate:a", 0.0, 0.9).set_delay(0.3)
+	if rainbow:
+		t.tween_method(func(h: float) -> void: l.add_theme_color_override("font_color", Color.from_hsv(fmod(h, 1.0), 0.6, 1.0)), 0.0, 2.0, 1.2)
 	t.chain().tween_callback(l.queue_free)
 
 
@@ -312,20 +343,20 @@ func _refresh_scenes() -> void:
 	for key in _strips:
 		var s: Dictionary = _strips[key]
 		var g := Data.gen(key)
-		var mods: Array = []    # un modificador por unidad, en orden de compra
+		var owned: Array = []   # en orden de compra
 		for u in Game.units:
 			if u.gen == key:
-				mods.append(u.mod)
-		s.root.visible = not mods.is_empty()
-		s.label.text = "%s ×%d" % [g.name, mods.size()]
+				owned.append(u)
+		s.root.visible = not owned.is_empty()
+		s.label.text = "%s ×%d" % [g.name, owned.size()]
 		var icons: Control = s.icons
 		for c in icons.get_children():
 			c.queue_free()
 		var tex: Texture2D = load(g.icon)
-		var spots := place_icons(mini(mods.size(), MAX_ICONS), hash(key))
+		var spots := place_icons(mini(owned.size(), MAX_ICONS), hash(key))
 		var placed: Array = []
 		for i in spots.size():
-			placed.append({"i": i, "fx": spots[i].x, "fy": spots[i].y, "mod": mods[i]})
+			placed.append({"i": i, "fx": spots[i].x, "fy": spots[i].y, "unit": owned[i]})
 		placed.sort_custom(func(a, b): return a.fy < b.fy)   # los de más abajo van adelante
 		for p in placed:
 			var r := TextureRect.new()
@@ -334,8 +365,8 @@ func _refresh_scenes() -> void:
 			r.size = Vector2.ONE * ICON_PX
 			r.mouse_filter = Control.MOUSE_FILTER_IGNORE   # el hover lo resuelve _update_hover
 			r.set_meta("p", p)
-			r.set_meta("unit", {"gen": key, "mod": p.mod})
-			r.material = Fx.outline_for(p.mod)
+			r.set_meta("unit", p.unit)
+			r.material = Fx.outline_for(p.unit.mod, p.unit.get("metal", 0))
 			icons.add_child(r)
 
 
@@ -355,6 +386,17 @@ func _refresh_mods() -> void:
 		pct_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		for l in [name_l, desc_l, pct_l]:
 			_mods_box.add_child(l)
+	for c in _metals_box.get_children():
+		c.queue_free()
+	_metals_toggle.visible = Game.has_perk("metal1")
+	for i in range(1, Data.METALS.size()):
+		var metal: Dictionary = Data.METALS[i]
+		var open := Game.has_perk("metal%d" % i)
+		_metals_box.add_child(_label(metal.name if open else "???", 13, metal.color if open else MUTED))
+		var desc_l := _label("x%d producción" % int(metal.mult) if open else "Árbol: " + Data.perk("metal%d" % i).name, 13, MUTED)
+		desc_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_metals_box.add_child(desc_l)
+		_metals_box.add_child(_label(_pct(metal.chance) if open else "—", 13, Color.WHITE if open else MUTED))
 
 
 static func _pct(x: float) -> String:
@@ -400,8 +442,9 @@ func _info_bbcode(gen_id: String) -> String:
 		click += grp.click
 		rows += "[cell][color=#%s]%s ×%d[/color]   [/cell][cell]%s[/cell]" % [
 				m.color.to_html(false), m.name, grp.n, _output(grp.sps, grp.click)]
-	return "[b]%s ×%d[/b]\nTotal: %s\n\n[table=2]%s[/table]" % [
-			Data.gen(gen_id).name, Game.count_of(gen_id), _output(sps, click), rows]
+	var metals := _metals_bbcode(Game.metals_of(gen_id))
+	return "[b]%s ×%d[/b]\nTotal: %s\n%s\n[table=2]%s[/table]" % [
+			Data.gen(gen_id).name, Game.count_of(gen_id), _output(sps, click), metals + "\n" if metals != "" else "", rows]
 
 
 ## "1.2K/s · 300 por click", con los bonos activos del taco dorado.
@@ -434,7 +477,9 @@ func _update_hover() -> void:
 	if hit.is_empty():
 		return
 	var m: Dictionary = Data.MODIFIERS[hit.mod]
-	_hover_label.text = "%s · %s\n%s" % [Data.gen(hit.gen).name, m.name, m.desc]
+	var metal: int = hit.get("metal", 0)
+	_hover_label.text = "%s · %s\n%s%s" % [Data.unit_name(hit), m.name, m.desc,
+			"\n%s: x%d producción" % [Data.METALS[metal].name, int(Data.METALS[metal].mult)] if metal > 0 else ""]
 	_hover_label.add_theme_color_override("font_color", m.color)
 	_hover.reset_size()
 	var pos := get_global_mouse_position() - global_position + Vector2(18, 18)
@@ -587,22 +632,31 @@ func _build_ui() -> void:
 	_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	left.add_child(_stats_label)
 
-	# Pestaña plegable de modificadores: cuáles pueden salir y con qué probabilidad
-	_mods_toggle = Button.new()
-	_mods_toggle.text = "▸ Modificadores"
-	_mods_toggle.flat = true
-	_mods_toggle.focus_mode = Control.FOCUS_NONE
-	_mods_toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_mods_toggle.add_theme_color_override("font_color", MUTED)
-	left.add_child(_mods_toggle)
-	_mods_box = GridContainer.new()
-	_mods_box.columns = 3
-	_mods_box.add_theme_constant_override("h_separation", 12)
-	_mods_box.visible = false
-	left.add_child(_mods_box)
-	_mods_toggle.pressed.connect(func() -> void:
-		_mods_box.visible = not _mods_box.visible
-		_mods_toggle.text = ("▾" if _mods_box.visible else "▸") + " Modificadores")
+	# Pestañas plegables: qué modificadores y materiales pueden salir y con qué probabilidad.
+	# Una abierta a la vez: las dos juntas no dejan lugar para la calavera.
+	var tabs := HBoxContainer.new()
+	left.add_child(tabs)
+	var boxes := {}   # botón -> tabla
+	for title in ["Modificadores", "Materiales"]:
+		var b := Button.new()
+		b.text = "▸ " + title
+		b.flat = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_color_override("font_color", MUTED)
+		tabs.add_child(b)
+		var table := GridContainer.new()
+		table.columns = 3
+		table.add_theme_constant_override("h_separation", 12)
+		table.visible = false
+		left.add_child(table)
+		boxes[b] = table
+		b.pressed.connect(func() -> void:
+			for other: Button in boxes:
+				boxes[other].visible = other == b and not boxes[other].visible
+				other.text = ("▾ " if boxes[other].visible else "▸ ") + other.text.substr(2))
+	_metals_toggle = boxes.keys()[1]
+	_mods_box = boxes.values()[0]
+	_metals_box = boxes.values()[1]
 
 	# Columna del medio: un escenario por mejora
 	var mid := ScrollContainer.new()
@@ -619,6 +673,9 @@ func _build_ui() -> void:
 			_strips[g.id] = _make_strip(strips_box, g.id)
 	_summon_btn = _make_strip_btn("taco", func() -> void: Game.summon_taco())   # nodo Taquero
 	_summon_btn.visible = false
+	_sacrifice_btn = _make_strip_btn("ofrenda", func() -> void: Game.sacrifice())
+	_sacrifice_btn.tooltip_text = "Perdés la mitad de tus Ofrendas, primero las de peor calidad.\nCada una suma +%d%% a la producción y los clicks por %d s." % [
+			roundi(Data.SACRIFICE_BONUS * 100), int(Data.POWERUPS.sacrificio.seconds)]
 
 	# Columna derecha: tienda
 	var right := _make_panel(row, "Tienda")
@@ -669,12 +726,12 @@ func _build_ui() -> void:
 	for gl in Data.ALL_GLOBALS:
 		var id: String = gl.id
 		var b := Button.new()
-		var icon := TextureRect.new()   # aparte del botón, para que el contorno del tier sea solo del dibujo
+		var icon := TextureRect.new()   # aparte del botón, para que el metal del tier sea solo del dibujo
 		icon.texture = load(gl.icon)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon.material = Fx.outline_for(Data.TIER_QUALITY[gl.tier - 1])
+		icon.material = Fx.outline_for("normal", gl.tier)
 		b.add_child(icon)
 		icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
 		b.custom_minimum_size = Vector2(56, 56)

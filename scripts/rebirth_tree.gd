@@ -166,10 +166,13 @@ func _process(delta: float) -> void:
 	var n := Game.pending_rebirth()
 	_rebirth_btn.text = "Renacer (+%d)" % n
 	_rebirth_btn.disabled = n < 1
-	_missing.text = "Faltan %s Sabinga Points para el próximo punto  ·  cada renacer hace los puntos un 10%% más fáciles" % Data.fmt(Game.missing_for_next_point())
+	_missing.text = "Faltan %s Sabinga Points para el próximo punto  ·  cada renacer y cada mejora del árbol los encarecen" % Data.fmt(Game.missing_for_next_point())
+	if Game.rebirth_share() < 1.0:
+		_missing.text = "Esta vida lleva %d min: renacer ahora da el %d%% de sus %d puntos (todos a los %d min)" % [
+				int(Game.run_time / 60.0), int(Game.rebirth_share() * 100.0), Game.earned_rebirth(), int(Data.REBIRTH_FULL_SECONDS / 60.0)]
 	_rebirth_btn.tooltip_text = "Juntaste %s Sabinga en esta vida." % Data.fmt(Game.run_earned)
-	_confirm.dialog_text = ("Ganás %d Puntos de Renacer.\nPerdés tus Sabinga Points, las mejoras de producción y las globales.\nTe quedan el árbol y las calidades descubiertas."
-			% n)
+	_confirm.dialog_text = ("Ganás %d Puntos de Renacer%s.\nPerdés tus Sabinga Points, las mejoras de producción y las globales.\nTe quedan el árbol y las calidades descubiertas."
+			% [n, " (de %d: esta vida es muy corta)" % Game.earned_rebirth() if Game.rebirth_share() < 1.0 else ""])
 
 
 func refresh() -> void:

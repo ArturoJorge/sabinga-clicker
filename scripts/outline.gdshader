@@ -4,7 +4,10 @@ shader_type canvas_item;
 
 uniform vec4 outline_color : source_color = vec4(1.0);
 uniform float width = 0.078;   // 10 texels en un ícono de 128
+uniform int metal_level = 0;   // además hace el dibujo de metal (metal.gdshaderinc)
 uniform bool gold = false;     // además pinta el dibujo de oro (taco dorado)
+
+#include "res://scripts/metal.gdshaderinc"
 
 // Fuera de la textura cuenta como transparente (si no, el borde se estira y arma un cuadrado).
 float alpha_at(sampler2D tex, vec2 uv) {
@@ -28,7 +31,14 @@ void fragment() {
 		a = max(a, alpha_at(TEXTURE, UV + vec2(d.x, -d.y)));
 		a = max(a, alpha_at(TEXTURE, UV + vec2(-d.x, d.y)));
 		float pulse = 0.7 + 0.3 * sin(TIME * 4.0);
-		COLOR = vec4(mix(outline_color.rgb, vec3(1.0), 0.25 * pulse), step(0.5, a) * pulse);
+		COLOR = vec4(mix(outline_color.rgb, vec3(1.0), 0.25 * pulse), step(0.5, a) * pulse * outline_color.a);
+	}
+	else if (metal_level > 0) {
+		// los íconos son de 16x16 píxeles de arte, aunque el png sea más grande
+		vec2 px = floor(UV * 16.0);
+		float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+		vec3 g = metal(metal_level, px, px * 4.0, px / 16.0, mix(0.35, 1.1, smoothstep(0.05, 0.75, l)));
+		COLOR.rgb = mix(c.rgb, g, smoothstep(0.02, 0.12, l));
 	}
 	else if (gold) {
 		// oro: el brillo del dibujo elige el tono, y un reflejo en diagonal lo recorre en píxeles de arte

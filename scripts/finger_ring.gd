@@ -45,7 +45,7 @@ func rebuild() -> void:
 		r.size = Vector2.ONE * FINGER_PX
 		r.pivot_offset = r.size / 2.0
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		r.material = Fx.outline_for(u.mod)
+		r.material = Fx.outline_for(u.mod, u.get("metal", 0))
 		r.set_meta("unit", u)
 		add_child(r)
 		_fingers.append(r)

@@ -4,19 +4,22 @@ extends RefCounted
 const Data = preload("res://scripts/data.gd")
 const OUTLINE = preload("res://scripts/outline.gdshader")
 
-static var _outline_mats := {}   # mod_id -> ShaderMaterial (uno por color, compartido)
+static var _outline_mats := {}   # "mod:metal" -> ShaderMaterial (uno por aspecto, compartido)
 
 
-## Material de contorno del color de la calidad; null para "normal" (sin contorno).
-static func outline_for(mod_id: String) -> ShaderMaterial:
-	if mod_id == "normal" or not Data.MODIFIERS.has(mod_id):
+## Material con el contorno del color de la calidad ("normal" no lleva) y el dibujo hecho de
+## metal (0 = como es, 1 bronce a 5 cósmico); null si no hay nada que cambiar.
+static func outline_for(mod_id: String, metal := 0) -> ShaderMaterial:
+	if (mod_id == "normal" and metal == 0) or not Data.MODIFIERS.has(mod_id):
 		return null
-	if not _outline_mats.has(mod_id):
+	var key := "%s:%d" % [mod_id, metal]
+	if not _outline_mats.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = OUTLINE
-		m.set_shader_parameter("outline_color", Data.MODIFIERS[mod_id].color)
-		_outline_mats[mod_id] = m
-	return _outline_mats[mod_id]
+		m.set_shader_parameter("outline_color", Color.TRANSPARENT if mod_id == "normal" else Data.MODIFIERS[mod_id].color)
+		m.set_shader_parameter("metal_level", metal)
+		_outline_mats[key] = m
+	return _outline_mats[key]
 
 
 ## El contorno dorado y además el dibujo hecho de oro: el taco dorado.

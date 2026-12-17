@@ -39,6 +39,7 @@ func _ready() -> void:
 	add_child(_ship)
 	_leave()
 	Game.reborn.connect(func(_n: int) -> void: _leave())   # la unidad que llevaba ya no existe
+	Game.sacrificed.connect(_leave)
 
 
 func abduct() -> void:
@@ -49,7 +50,7 @@ func abduct() -> void:
 		return
 	_age = 0.0
 	_cargo.texture = load(Data.gen(_unit.gen).icon)
-	_cargo.material = Fx.outline_for(_unit.mod)
+	_cargo.material = Fx.outline_for(_unit.mod, _unit.get("metal", 0))
 	_ship.visible = true
 	_cargo.visible = true
 

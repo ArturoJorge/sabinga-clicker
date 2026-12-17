@@ -17,6 +17,8 @@ signal taco_summoned
 signal reborn(gained: int)
 ## El Ovni devolvió una unidad con mejor calidad.
 signal unit_upgraded(unit: Dictionary)
+## Se sacrificaron Ofrendas: esas unidades ya no existen.
+signal sacrificed
 
 const Data = preload("res://scripts/data.gd")
 
@@ -40,7 +42,7 @@ var globals := {}
 ## Combinaciones mejora+calidad que ya salieron ("geko:resonante"), para la
 ## revelación de calidad nueva: cada mejora descubre sus calidades por separado.
 var seen_mods: Array = []
-## Cada unidad es independiente: {"gen": "cripta", "mod": "dorado"}
+## Cada unidad es independiente: {"gen": "taco", "mod": "dorado", "metal": 2} (metal: índice de Data.METALS)
 var units: Array = []
 ## Renacer: lo que sobrevive a renacer.
 var rebirth_points := 0
@@ -50,10 +52,13 @@ var perks := {}              # nivel de cada nodo del árbol: {"medula": 3, ...}
 var curses_on := false       # con Exorcismo comprado, elegir en Opciones que igual salgan Malditos
 var buffs := {}              # bonos del taco dorado activos: id -> segundos que quedan (no se guarda)
 var serenata_mult := 1       # lo que dio la última serenata (vale mientras dura su bono)
+var sacrifice_mult := 1.0    # lo que dieron el último sacrificio y la última torre de panqueques
+var tower_mult := 1.0
 var award_gen := ""          # ganador de los Sabinga Awards (vale mientras dura su bono)
 var cooldowns := {}          # minijuego -> segundos de espera que quedan (no se guarda)
 var summon_cd := 0.0         # segundos hasta poder invocar otro taco (no se guarda)
 var run_earned := 0.0        # puntos ganados en esta vida (define cuántos Puntos de Renacer das)
+var run_time := 0.0          # segundos de esta vida, también los que no jugaste
 
 ## Lo que se ganó offline al cargar (la UI lo muestra una vez)
 var offline_gain := 0.0
@@ -65,6 +70,7 @@ var _resonant := 0.0
 var _crit := BASE_CRIT
 var _counts := {}          # gen_id -> cantidad
 var _groups := {}          # gen_id -> {mod_id -> {n, sps, click}}: cuánto produce cada grupo, sin bonos del taco
+var _metals := {}          # gen_id -> {material -> cantidad}
 var _cursed := 0
 
 var _rng := RandomNumberGenerator.new()
@@ -86,6 +92,7 @@ func _process(delta: float) -> void:
 	for id in cooldowns:
 		cooldowns[id] = maxf(cooldowns[id] - delta, 0.0)
 	summon_cd = maxf(summon_cd - delta, 0.0)
+	run_time += delta
 	if _sps > 0.0:
 		_add(sps() * delta)
 	_autosave += delta
@@ -101,14 +108,20 @@ func _notification(what: int) -> void:
 
 # --- Consultas -------------------------------------------------------------
 
-func serenata_buff() -> float: return float(serenata_mult) if buff_left("serenata") > 0.0 else 1.0
-func sps_buff() -> float: return (Data.RAIN_MULT if buff_left("lluvia") > 0.0 else 1.0) * serenata_buff()
-func click_buff() -> float: return (Data.FRENZY_MULT if buff_left("frenesi") > 0.0 else 1.0) * serenata_buff()
+## Los bonos que valen para la producción y los clicks.
+func all_buff() -> float:
+	return (float(serenata_mult) if buff_left("serenata") > 0.0 else 1.0) \
+			* (sacrifice_mult if buff_left("sacrificio") > 0.0 else 1.0) \
+			* (tower_mult if buff_left("torre") > 0.0 else 1.0)
+func sps_buff() -> float: return (Data.RAIN_MULT if buff_left("lluvia") > 0.0 else 1.0) * all_buff()
+func click_buff() -> float: return (Data.FRENZY_MULT if buff_left("frenesi") > 0.0 else 1.0) * all_buff()
 ## Qué hace un bono, con el número o el ganador puesto.
 func buff_desc(id: String) -> String:
 	var desc: String = Data.POWERUPS[id].desc
 	match id:
 		"serenata": return desc % serenata_mult
+		"sacrificio": return desc % Data.fmt(sacrifice_mult)
+		"torre": return desc % Data.fmt(tower_mult)
 		"premio": return desc % Data.gen(award_gen).name
 	return desc
 func sps() -> float: return _sps * sps_buff()
@@ -133,6 +146,7 @@ func taco_wait() -> float:
 func crit_chance() -> float: return _crit
 func crit_cap() -> float: return BASE_CRIT_CAP + perk_level("critico")
 func count_of(gen_id: String) -> int: return _counts.get(gen_id, 0)
+func metals_of(gen_id: String) -> Dictionary: return _metals.get(gen_id, {})
 func groups_of(gen_id: String) -> Dictionary: return _groups.get(gen_id, {})
 func luck() -> int: return global_sum("vela") + _cursed + 2 * perk_level("ojo")
 func perk_level(id: String) -> int: return perks.get(id, 0)
@@ -236,19 +250,34 @@ func mod_odds() -> Dictionary:
 	return odds
 
 
-## Sabinga que cuesta el Punto de Renacer número k de esta vida. Sube dentro de la vida
-## (conviene renacer seguido) y baja con cada renacer hecho y con Renacer fértil.
+## Sabinga que cuesta el Punto de Renacer número k de esta vida. Sube dentro de la vida,
+## con cada nivel del árbol y con cada renacer hecho.
 func point_cost(k: int) -> float:
-	return Data.REBIRTH_BASE * pow(Data.REBIRTH_GROWTH, k) / rebirth_ease()
+	return Data.REBIRTH_BASE * pow(Data.REBIRTH_GROWTH, k) * rebirth_hardness()
 
 
-## Cuánto más fáciles son los puntos: +10 % por renacer hecho, +50 % por nivel de Renacer fértil.
-func rebirth_ease() -> float:
-	return (1.0 + Data.REBIRTH_EASE * rebirths) * (1.0 + 0.5 * perk_level("fertil"))
+## Cuánto más caros son los puntos. Renacer fértil no cuenta como nivel: sus últimos
+## niveles abaratarían menos de lo que encarecen.
+func rebirth_hardness() -> float:
+	var levels := 0
+	for id in perks:
+		if id != "fertil":
+			levels += perks[id]
+	return pow(Data.REBIRTH_PER_LEVEL, levels) * pow(Data.REBIRTH_PER_REBIRTH, rebirths) / (1.0 + 0.5 * perk_level("fertil"))
 
 
-## Cuántos puntos da renacer ahora: se van pagando en orden con lo ganado en esta vida.
+## Parte de los puntos que cobra esta vida según cuánto lleva: 1.0 desde los 20 minutos.
+func rebirth_share() -> float:
+	return pow(minf(run_time / Data.REBIRTH_FULL_SECONDS, 1.0), 2.0)
+
+
+## Cuántos puntos da renacer ahora.
 func pending_rebirth() -> int:
+	return int(earned_rebirth() * rebirth_share())
+
+
+## Puntos que junta esta vida, sin mirar cuánto duró: se van pagando en orden con lo ganado.
+func earned_rebirth() -> int:
 	var n := 0
 	var spent := 0.0
 	while n < 10000 and spent + point_cost(n) <= run_earned:
@@ -260,7 +289,7 @@ func pending_rebirth() -> int:
 ## Sabinga que faltan juntar en esta vida para el próximo punto.
 func missing_for_next_point() -> float:
 	var need := 0.0
-	for i in pending_rebirth() + 1:
+	for i in earned_rebirth() + 1:
 		need += point_cost(i)
 	return maxf(need - run_earned, 0.0)
 
@@ -300,7 +329,7 @@ func buy(gen_id: String, n := 1) -> Array:
 	points -= cost
 	var bought := []
 	for i in n:
-		var unit := {"gen": gen_id, "mod": roll_modifier()}
+		var unit := {"gen": gen_id, "mod": roll_modifier(), "metal": roll_metal()}
 		if unit.mod == "maldito":
 			_cursed += 1   # su Suerte ya vale para las que siguen en la misma compra
 		bought.append(unit)
@@ -352,6 +381,7 @@ func rebirth() -> int:
 	rebirths += 1
 	points = 100.0 * pow(10.0, perk_level("bolsillo")) if has_perk("bolsillo") else 0.0
 	run_earned = 0.0
+	run_time = 0.0
 	units = []
 	globals = {}
 	_recalc()
@@ -421,6 +451,47 @@ func finish_serenata(accuracy: float) -> int:
 			activate_powerup("serenata")
 			return serenata_mult
 	return 0
+
+
+## Ofrendas que se van en un sacrificio: la mitad, para arriba.
+func sacrifice_count() -> int: return ceili(count_of("ofrenda") / 2.0)
+
+
+## Para ordenar de peor a mejor: la rareza más el material, y a igualdad lo que produce.
+func _quality(unit: Dictionary) -> Array:
+	var m: Dictionary = Data.MODIFIERS[unit.mod]
+	var metal: int = unit.get("metal", 0)
+	return [m.rarity + metal, m.mult * Data.METALS[metal].mult]
+
+
+## Sacrifica la mitad de las Ofrendas, primero las de peor calidad: cada una suma +10 % a todo por un rato.
+func sacrifice() -> bool:
+	if not minigame_ready("ofrenda"):
+		return false
+	var n := sacrifice_count()
+	var worst := units.filter(func(u: Dictionary) -> bool: return u.gen == "ofrenda")
+	worst.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _quality(a) < _quality(b))
+	var doomed := worst.slice(0, n)
+	units = units.filter(func(u: Dictionary) -> bool:
+		if not doomed.has(u):
+			return true
+		doomed.erase(u)   # saca una sola de las iguales
+		return false)
+	_recalc()
+	sacrifice_mult = 1.0 + Data.SACRIFICE_BONUS * n
+	start_cooldown("ofrenda")
+	sacrificed.emit()
+	activate_powerup("sacrificio")
+	return true
+
+
+## Panqueques: cada uno de la torre suma +10 % a todo por un rato. Devuelve el multiplicador (1 = nada).
+func finish_pancakes(caught: int) -> float:
+	start_cooldown("pancakes")
+	tower_mult = 1.0 + Data.PANCAKE_BONUS * caught
+	if caught > 0:
+		activate_powerup("torre")
+	return tower_mult
 
 
 func hack_bet(hack: Dictionary) -> float:
@@ -496,6 +567,17 @@ func roll_modifier() -> String:
 	return _weighted(mod_weights())
 
 
+## El otro sorteo de cada compra: de qué material sale (0 = ninguno).
+func roll_metal() -> int:
+	var r := _rng.randf()
+	for i in range(1, Data.METALS.size()):
+		if has_perk("metal%d" % i):
+			r -= Data.METALS[i].chance
+			if r < 0.0:
+				return i
+	return 0
+
+
 func _weighted(weights: Dictionary) -> String:
 	var total := 0.0
 	for id in weights:
@@ -518,6 +600,7 @@ func _recalc() -> void:
 	var resonant := 0.0
 	_counts.clear()
 	_groups.clear()
+	_metals.clear()
 	_cursed = 0
 	for u in units:
 		_counts[u.gen] = _counts.get(u.gen, 0) + 1
@@ -526,8 +609,12 @@ func _recalc() -> void:
 		if not _groups.has(u.gen):
 			_groups[u.gen] = {}
 		if not _groups[u.gen].has(u.mod):
-			_groups[u.gen][u.mod] = {"n": 0}
+			_groups[u.gen][u.mod] = {"n": 0, "power": 0.0}
 		_groups[u.gen][u.mod].n += 1
+		var metal: int = u.get("metal", 0)
+		_groups[u.gen][u.mod].power += Data.METALS[metal].mult
+		var metals: Dictionary = _metals.get_or_add(u.gen, {})
+		metals[metal] = metals.get(metal, 0) + 1
 
 	# Nodos del árbol que cruzan mejoras: extra por unidad según cuántas tenés de otra
 	var extra_sps := {"geko": 2.0 * perk_level("geko_ajolote") * count_of("ajolote")}
@@ -555,8 +642,8 @@ func _recalc() -> void:
 		for mod_id in _groups[gen_id]:
 			var grp: Dictionary = _groups[gen_id][mod_id]
 			var n: int = grp.n
-			grp.sps = u_sps * Data.MODIFIERS[mod_id].mult * n
-			grp.click = u_click * Data.MODIFIERS[mod_id].mult * n
+			grp.sps = u_sps * Data.MODIFIERS[mod_id].mult * grp.power   # power = unidades x su material
+			grp.click = u_click * Data.MODIFIERS[mod_id].mult * grp.power
 			grp.resonant = 0.0
 			sps_sum += grp.sps
 			click_sum += grp.click
@@ -566,7 +653,7 @@ func _recalc() -> void:
 				"afortunado":
 					crit += 0.02 * n
 				"resonante":
-					grp.resonant = 3.0 * (u_sps + u_click) * n
+					grp.resonant = 3.0 * (u_sps + u_click) * grp.power
 					resonant += grp.resonant
 				"espectral":
 					crit += 0.02 * n
@@ -625,6 +712,7 @@ func save_game() -> void:
 		"perks": perks,
 		"curses_on": curses_on,
 		"run_earned": run_earned,
+		"run_time": run_time,
 		"time": Time.get_unix_time_from_system(),
 	}))
 
@@ -638,6 +726,7 @@ func load_game() -> void:
 			total_earned = float(data.get("total_earned", 0.0))
 			total_clicks = int(data.get("total_clicks", 0))
 			run_earned = float(data.get("run_earned", total_earned))   # partidas de antes del renacer: todo es esta vida
+			run_time = float(data.get("run_time", Data.REBIRTH_FULL_SECONDS))   # partidas de antes: cobran todo
 			rebirth_points = int(data.get("rebirth_points", 0))
 			rebirths = int(data.get("rebirths", 0))
 			curses_on = bool(data.get("curses_on", false))
@@ -674,7 +763,8 @@ func load_game() -> void:
 				var gid := str(u.get("gen", ""))
 				gid = Data.LEGACY_IDS.get(gid, gid)
 				if not Data.gen(gid).is_empty() and Data.MODIFIERS.has(u.get("mod", "")):
-					units.append({"gen": gid, "mod": u.mod})
+					# las unidades de antes de los materiales sortean el suyo ahora
+					units.append({"gen": gid, "mod": u.mod, "metal": clampi(int(u.metal), 0, Data.METALS.size() - 1) if u.has("metal") else roll_metal()})
 			seen_mods = []
 			for k in data.get("seen_mods", []):
 				var parts := str(k).split(":")   # las partidas viejas guardaban solo "dorado": se descartan
@@ -688,6 +778,7 @@ func load_game() -> void:
 					seen_mods.append(seen_key(u))
 			_recalc()
 			var elapsed := clampf(Time.get_unix_time_from_system() - float(data.get("time", 0.0)), 0.0, OFFLINE_CAP_SECONDS)
+			run_time += elapsed
 			offline_gain = _sps * elapsed * offline_rate()
 			_add(offline_gain)
 			return
@@ -704,6 +795,7 @@ func reset_game() -> void:
 	total_earned = 0.0
 	total_clicks = 0
 	run_earned = 0.0
+	run_time = 0.0
 	rebirth_points = 0
 	rebirth_total = 0
 	offline_gain = 0.0

@@ -27,6 +27,10 @@ func _process(_delta: float) -> bool:
 		print("Suerte %d -> %s" % [luck, ", ".join(parts)])
 	game.globals = {}
 
+	# Números grandes: después de Dc siguen AA, AB... AZ, BA
+	for e in [[1234567.0, "1.23M"], [2e33, "2.00Dc"], [2e36, "2.00AA"], [2e39, "2.00AB"], [2e111, "2.00AZ"], [2e114, "2.00BA"]]:
+		assert(Data.fmt(e[0]) == e[1], "%s != %s" % [Data.fmt(e[0]), e[1]])
+
 	# 2) Simular compras y clicks
 	game.points = 1e7
 	for i in 40:
@@ -236,13 +240,23 @@ func _process(_delta: float) -> bool:
 	game.buy("geko")
 	game.buy_global("vela")
 	game._add(400000.0)                  # los puntos cuestan 100K, 125K, 156K (=381K) -> 3
+	game.run_time = 600.0                # media vida cobra un cuarto
+	assert(game.earned_rebirth() == 3 and game.pending_rebirth() == 0 and is_equal_approx(game.rebirth_share(), 0.25))
+	game.run_time = 5000.0
 	assert(game.pending_rebirth() == 3)
 	var gained: int = game.rebirth()
 	assert(gained == 3 and game.rebirth_points == gained and game.units.is_empty() and game.globals.is_empty())
-	assert(game.points == 0.0 and game.pending_rebirth() == 0 and game.rebirth() == 0)
-	assert(is_equal_approx(game.missing_for_next_point(), 100000.0 / 1.1))   # cada renacer abarata un 10 %
+	assert(game.run_time == 0.0 and game.points == 0.0 and game.pending_rebirth() == 0 and game.rebirth() == 0)
+	assert(is_equal_approx(game.missing_for_next_point(), 100000.0 * 1.1))   # cada renacer encarece un 10 %
 	assert(not game.buy_perk("medula"))  # pide Renacido primero
 	assert(game.buy_perk("renacido") and game.perk_level("renacido") == 1 and game.perk_cost("renacido") == 5)
+	assert(is_equal_approx(game.point_cost(0), 100000.0 * 1.1 * 1.2))   # y cada nivel del árbol, un 20 %
+	var cost0: float = game.point_cost(0)
+	for lvl in range(1, 6):   # Renacer fértil siempre abarata
+		game.perks["fertil"] = lvl
+		assert(game.point_cost(0) < cost0)
+		cost0 = game.point_cost(0)
+	game.perks.erase("fertil")
 	game.rebirth_points = 100
 	assert(game.buy_perk("renacido") and game.perk_level("renacido") == 2)   # niveles
 	assert(game.buy_perk("ojo") and game.buy_perk("ojo") and game.luck() == 4)
@@ -251,8 +265,10 @@ func _process(_delta: float) -> bool:
 	odds = game.mod_odds()
 	assert(odds.has("espectral") and not odds.has("maldito"))
 	var left: int = game.rebirth_points
+	game.run_time = 77.0
 	game.save_game()
 	game.load_game()
+	assert(game.run_time >= 77.0 and game.run_time < 90.0)
 	assert(game.perk_level("ojo") == 2 and game.rebirths == 1 and game.rebirth_points == left)
 
 	# nodos que cruzan mejoras: Gekos +2/s por cada Ajolote
@@ -298,6 +314,22 @@ func _process(_delta: float) -> bool:
 	game._recalc()
 	assert(game.skull_level() == 3 and is_equal_approx(game.sps(), 10.0 * 1.2))
 	assert(is_equal_approx(game.click_value(), 1.2 * 12.0 + 0.02 * 12.0))
+	# Materiales: cada unidad sortea el suyo, solo entre los abiertos, y multiplica lo suyo
+	game.perks = {}
+	assert(range(1000).all(func(_i): return game.roll_metal() == 0))
+	game.perks = {"metal1": 1, "metal3": 1}
+	var rolled := {}
+	for i in 20000:
+		var metal: int = game.roll_metal()
+		rolled[metal] = rolled.get(metal, 0) + 1
+	assert(rolled.size() == 3 and absf(rolled[1] / 20000.0 - 0.25) < 0.02 and absf(rolled[3] / 20000.0 - 0.08) < 0.02)
+	game.units = [{"gen": "geko", "mod": "dorado", "metal": 3}, {"gen": "geko", "mod": "normal", "metal": 0}]
+	game._recalc()
+	assert(is_equal_approx(game.sps(), 5.0 * 12.0 + 1.0) and game.metals_of("geko") == {3: 1, 0: 1})
+	game.save_game()
+	game.load_game()
+	assert(game.units[0].metal == 3 and game.units[1].metal == 0)   # cargar no vuelve a sortear
+	assert(Data.unit_name(game.units[0]) == "Geko de oro" and Data.unit_name(game.units[1]) == "Geko")
 	# Exorcismo se puede apagar, y la elección se guarda
 	game.perks = {"exorcismo": 1}
 	assert(not game.mod_odds().has("maldito"))
@@ -384,6 +416,27 @@ func _process(_delta: float) -> bool:
 	assert(is_equal_approx(game.sps(), sps0))
 	for id in ["serenata", "premio"]:
 		assert(not game.powerups_available().has(id))   # no salen del taco dorado
+	# Sacrificio: se va la mitad de las Ofrendas (para arriba), primero las peores
+	game.units = [{"gen": "ofrenda", "mod": "dorado"}, {"gen": "geko", "mod": "normal"}]
+	for i in 4:
+		game.units.append({"gen": "ofrenda", "mod": "normal" if i < 2 else "brillante"})
+	game._recalc()
+	assert(game.sacrifice() and not game.sacrifice())   # la segunda espera
+	assert(game.units == [{"gen": "ofrenda", "mod": "dorado"}, {"gen": "geko", "mod": "normal"}, {"gen": "ofrenda", "mod": "brillante"}])
+	assert(is_equal_approx(game.sps(), (600.0 * 7.0 + 1.0) * 1.3) and game.buff_desc("sacrificio").begins_with("x1.3"))
+	game._process(301.0)
+	assert(is_equal_approx(game.sps(), 600.0 * 7.0 + 1.0))
+	# una Ofrenda de diamante vale más que una brillante: se va la brillante
+	game.units = [{"gen": "ofrenda", "mod": "normal", "metal": 4}, {"gen": "ofrenda", "mod": "brillante", "metal": 0}]
+	game._recalc()
+	assert(game.sacrifice() and game.units == [{"gen": "ofrenda", "mod": "normal", "metal": 4}])
+	game.units = [{"gen": "ofrenda", "mod": "dorado"}, {"gen": "geko", "mod": "normal"}, {"gen": "ofrenda", "mod": "brillante"}]
+	game._recalc()
+	game.buffs = {}
+	# Panqueques: +10 % por cada uno; sin ninguno no hay bono
+	assert(game.finish_pancakes(0) == 1.0 and game.buffs.is_empty())
+	assert(is_equal_approx(game.finish_pancakes(15), 2.5) and is_equal_approx(game.sps(), (600.0 * 7.0 + 1.0) * 2.5))
+	game.buffs = {}
 	print("Minijuegos OK")
 	# truco "pondis": todo el árbol al máximo
 	game.unlock_all_perks()
